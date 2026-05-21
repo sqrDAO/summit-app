@@ -90,21 +90,21 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
           </p>
           <h1
             className="font-bold leading-tight text-white whitespace-pre-line"
-            style={{ fontSize: 'clamp(1.8rem, 5vh, 4.5rem)' }}
+            style={{ fontSize: 'clamp(2.5rem, 7vh, 6rem)' }}
           >
             {slide.vn}
           </h1>
           <div className="w-16 h-px bg-[#FFB800]" />
           <p
             className="font-[family-name:var(--font-anton)] uppercase tracking-widest text-[#A1A1AA] whitespace-pre-line"
-            style={{ fontSize: 'clamp(0.9rem, 2.2vh, 2rem)' }}
+            style={{ fontSize: 'clamp(1.1rem, 3vh, 2.5rem)' }}
           >
             {slide.en}
           </p>
           <div className="w-16 h-px bg-white/10 mt-[1vh]" />
           <p
             className="text-white/50 italic"
-            style={{ fontSize: 'clamp(0.7rem, 1.6vh, 1.2rem)' }}
+            style={{ fontSize: 'clamp(0.8rem, 1.8vh, 1.4rem)' }}
           >
             {speech.speaker.vn}
           </p>
@@ -117,7 +117,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
         <div className="flex flex-col items-center justify-center text-center gap-[3vh] w-full">
           <p
             className="font-bold leading-snug text-[#FFB800]"
-            style={{ fontSize: 'clamp(1.6rem, 4.5vh, 4rem)' }}
+            style={{ fontSize: 'clamp(2rem, 6.5vh, 5.5rem)' }}
           >
             {slide.vn}
           </p>
@@ -128,7 +128,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
           </div>
           <p
             className="text-[#A1A1AA] italic"
-            style={{ fontSize: 'clamp(0.85rem, 2.2vh, 1.8rem)' }}
+            style={{ fontSize: 'clamp(1rem, 2.8vh, 2.2rem)' }}
           >
             {slide.en}
           </p>
@@ -140,7 +140,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
       <div className="flex flex-col justify-center gap-[2.5vh] w-full">
         <p
           className="font-bold leading-snug text-white"
-          style={{ fontSize: 'clamp(1.3rem, 3.2vh, 2.8rem)' }}
+          style={{ fontSize: 'clamp(1.8rem, 5.5vh, 4.5rem)' }}
         >
           {slide.vn}
         </p>
@@ -151,7 +151,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
         </div>
         <p
           className="text-[#A1A1AA] leading-relaxed"
-          style={{ fontSize: 'clamp(0.85rem, 2vh, 1.6rem)' }}
+          style={{ fontSize: 'clamp(1rem, 2.8vh, 2.2rem)' }}
         >
           {slide.en}
         </p>
