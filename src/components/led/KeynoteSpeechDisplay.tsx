@@ -86,27 +86,27 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
       return (
         <div className="flex flex-col items-center justify-center text-center gap-[2.5vh] w-full">
           <p className="text-[#FFB800] text-xs font-bold uppercase tracking-[0.5em]">
-            Web3 Builders&apos; Summit 2026 · Khai mạc
+            Web3 Builders&apos; Summit 2026 · Opening Remarks
           </p>
           <h1
-            className="font-bold leading-tight text-white whitespace-pre-line"
+            className="font-[family-name:var(--font-anton)] uppercase leading-tight text-white whitespace-pre-line"
             style={{ fontSize: 'clamp(2.5rem, 7vh, 6rem)' }}
           >
-            {slide.vn}
+            {slide.en}
           </h1>
           <div className="w-16 h-px bg-[#FFB800]" />
           <p
-            className="font-[family-name:var(--font-anton)] uppercase tracking-widest text-[#A1A1AA] whitespace-pre-line"
-            style={{ fontSize: 'clamp(1.1rem, 3vh, 2.5rem)' }}
+            className="text-white/40 whitespace-pre-line"
+            style={{ fontSize: 'clamp(0.9rem, 2vh, 1.6rem)' }}
           >
-            {slide.en}
+            {slide.vn}
           </p>
           <div className="w-16 h-px bg-white/10 mt-[1vh]" />
           <p
             className="text-white/50 italic"
             style={{ fontSize: 'clamp(0.8rem, 1.8vh, 1.4rem)' }}
           >
-            {speech.speaker.vn}
+            {speech.speaker.en}
           </p>
         </div>
       );
@@ -119,7 +119,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
             className="font-bold leading-snug text-[#FFB800]"
             style={{ fontSize: 'clamp(2rem, 6.5vh, 5.5rem)' }}
           >
-            {slide.vn}
+            {slide.en}
           </p>
           <div className="flex items-center gap-3">
             <div className="h-px w-12 bg-[#FFB800]/30" />
@@ -127,10 +127,10 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
             <div className="h-px w-12 bg-[#FFB800]/30" />
           </div>
           <p
-            className="text-[#A1A1AA] italic"
-            style={{ fontSize: 'clamp(1rem, 2.8vh, 2.2rem)' }}
+            className="text-white/40 italic"
+            style={{ fontSize: 'clamp(0.9rem, 2vh, 1.6rem)' }}
           >
-            {slide.en}
+            {slide.vn}
           </p>
         </div>
       );
@@ -142,7 +142,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
           className="font-bold leading-snug text-white"
           style={{ fontSize: 'clamp(1.8rem, 5.5vh, 4.5rem)' }}
         >
-          {slide.vn}
+          {slide.en}
         </p>
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-white/10" />
@@ -150,10 +150,10 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
           <div className="h-px flex-1 bg-white/10" />
         </div>
         <p
-          className="text-[#A1A1AA] leading-relaxed"
-          style={{ fontSize: 'clamp(1rem, 2.8vh, 2.2rem)' }}
+          className="text-white/40 leading-relaxed"
+          style={{ fontSize: 'clamp(0.9rem, 2vh, 1.6rem)' }}
         >
-          {slide.en}
+          {slide.vn}
         </p>
       </div>
     );
