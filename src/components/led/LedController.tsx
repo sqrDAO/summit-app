@@ -201,6 +201,14 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
             ))}
           </select>
 
+          {/* Keynote Speech link */}
+          <a
+            href="/led/keynote"
+            className="px-3 py-1.5 rounded-sm text-[11px] font-bold uppercase tracking-wider border border-[#FFB800]/40 text-[#FFB800]/70 hover:text-[#FFB800] hover:border-[#FFB800] transition-colors"
+          >
+            Keynote Speech ↗
+          </a>
+
           {/* Aspect ratio — only for vote results */}
           {mode === 'debate-votes' && (
             <div className="flex gap-1">

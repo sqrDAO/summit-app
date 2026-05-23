@@ -72,7 +72,7 @@ export function useSessionReactions(sessionId: string) {
       const q = query(
         collection(db, 'reactions', sessionId, 'events'),
         where('ts', '>', Timestamp.fromDate(mountTime)),
-        orderBy('ts', 'asc'),
+        orderBy('ts', 'desc'),
         limit(50),
       );
       unsub = onSnapshot(q, (snap) => {
