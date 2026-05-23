@@ -203,6 +203,40 @@ export const sideEvents: SideEvent[] = [
     hosts: ["Da Nang City People's Committee"],
   },
   {
+    id: 'da-nang-monkes-luncheon',
+    title: 'The Da Nang Monkes Luncheon',
+    date: '2026-05-26',
+    startTime: '12:00',
+    endTime: '14:00',
+    location: 'Cơm Nhà Linh, 33-35 An Thượng 26, Ngũ Hành Sơn, Đà Nẵng',
+    description:
+      'A casual lunch meetup for the MonkeDAO community during summit week. Hang out, talk Web3, and connect with Solana ecosystem builders over a local Vietnamese meal in Da Nang. Token verification required for entry.',
+    tags: ['Socials', 'Web3'],
+    lumaUrl: 'https://lu.ma/w8mnexoj',
+    coverImage:
+      'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=400,height=400/uploads/wy/4b43428c-88a6-4928-a779-42a42b30f336.png',
+    status: 'register',
+    attendeeCount: 9,
+    hosts: ['Nomad Nguyen', 'agv btc', 'Mailee'],
+  },
+  {
+    id: 'decibel-rumble-amp-it-up',
+    title: 'Decibel Rumble: AMP IT UP!',
+    date: '2026-05-26',
+    startTime: '18:00',
+    endTime: '21:00',
+    location: 'Ngũ Hành Sơn, Vietnam (address shared with confirmed RSVPs)',
+    description:
+      "An invite-only dinner hosted by Decibel, building an on-chain trading tool with the philosophy \"All Signal, No Noise.\" Decibel runs fully on-chain order matching on Aptos — sub-125ms block times, deep liquidity, and precise execution for professional traders. The evening covers their roadmap and ecosystem expansion, with curated introductions between traders, builders, researchers, and investors. Approval required.",
+    tags: ['DeFi', 'Web3'],
+    lumaUrl: 'https://lu.ma/hij0ku8j',
+    coverImage:
+      'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=400,height=400/uploads/eu/1af81efe-a2cb-4123-8a2a-314c0c9acf66.png',
+    status: 'register',
+    attendeeCount: 0,
+    hosts: ['Kien Trinh', 'Stan Nguyen', 'Decibel'],
+  },
+  {
     id: 'danang-tech-leaders-night-2026',
     title: 'DA NANG TECH LEADERS NIGHT 2026',
     date: '2026-05-28',
@@ -218,5 +252,22 @@ export const sideEvents: SideEvent[] = [
     status: 'register',
     attendeeCount: 1,
     hosts: ['Ly Nguyen', '(Kathy) Quynh Trinh'],
+  },
+  {
+    id: 'fireblocks-social-hours-danang',
+    title: 'Fireblocks Social Hours - Unchained Summit Da Nang',
+    date: '2026-05-28',
+    startTime: '19:00',
+    endTime: '21:30',
+    location: 'East West Brewing - Da Nang, 1A Võ Nguyên Giáp, An Hải, Đà Nẵng (Level 1, near the bar)',
+    description:
+      'A relaxed networking evening at East West Brewing during Unchained Summit week, hosted by Fireblocks. Open to builders, founders, institutions, and investors in digital assets, crypto, and fintech. No formal agenda — a welcoming space to catch up with familiar faces, make new introductions, and enjoy a night by the beach.',
+    tags: ['Fintech', 'Socials', 'Web3'],
+    lumaUrl: 'https://lu.ma/8w5d5oek',
+    coverImage:
+      'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=400,height=400/uploads/yr/8c8712fd-de63-462a-9955-06f224f18475.png',
+    status: 'register',
+    attendeeCount: 0,
+    hosts: ['GP Phan'],
   },
 ];
