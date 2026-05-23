@@ -7,10 +7,10 @@ export const speakers: Speaker[] = [
     title: 'Permanent Vice Chairman',
     company: 'Da Nang City People\'s Committee',
     bio: 'Mr. Ho Ky Minh is the Permanent Vice Chairman of the Da Nang City People\'s Committee, overseeing the city\'s strategic planning including blockchain and digital economy adoption.',
-    photoUrl: '',
+    photoUrl: '/images/speakers/ho-ky-minh.jpg',
     socials: {},
     sessionIds: ['opening-keynote'],
-    isFeatured: false,
+    isFeatured: true,
   },
   {
     id: 'oscar-njuguna',
