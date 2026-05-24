@@ -23,16 +23,8 @@ const MODE_LABELS: Record<DisplayMode, string> = {
   'debate-votes': 'Vote Results',
 };
 
-// Append start time when sessions share a title
 function buildSessionOptions(list: Session[]) {
-  const titleCount = list.reduce<Record<string, number>>((acc, s) => {
-    acc[s.title] = (acc[s.title] ?? 0) + 1;
-    return acc;
-  }, {});
-  return list.map((s) => ({
-    id: s.id,
-    label: titleCount[s.title] > 1 ? `${s.title} (${s.startTime})` : s.title,
-  }));
+  return list.map((s, i) => ({ id: s.id, label: `Panel ${i + 1}` }));
 }
 
 export default function LedController({ reactionSessions, qaSessions, debates }: Props) {
@@ -109,7 +101,7 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
       ? buildSessionOptions(reactionSessions)
       : mode === 'session-qa'
         ? buildSessionOptions(qaSessions)
-        : debates.map((d) => ({ id: d.id, label: d.question }));
+        : debates.map((d, i) => ({ id: d.id, label: `Debate ${i + 1}` }));
 
   const selectorValue =
     mode === 'session-reactions' || mode === 'session-qa' ? sessionId : debateId;
