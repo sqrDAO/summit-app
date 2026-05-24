@@ -14,8 +14,8 @@ const SHOWCASE_REACTIONS: ReactionDef[] = [
 
 const DEBATE_REACTIONS: ReactionDef[] = [
   { key: 'bullish', emoji: '🐂', label: 'Bullish' },
-  { key: 'bearish', emoji: '🐻', label: 'Bearish' },
   { key: 'neutral', emoji: '⚖️', label: 'Neutral' },
+  { key: 'bearish', emoji: '🐻', label: 'Bearish' },
 ];
 
 const FORMAT_BY_TYPE: Partial<Record<SessionType, ReactionFormat>> = {
