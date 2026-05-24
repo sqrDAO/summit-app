@@ -15,9 +15,8 @@ export type DebateStance = 'bull' | 'bear';
 
 export type PanelReactionKey = 'agree' | 'clarify' | 'challenge';
 export type ShowcaseReactionKey = 'follow' | 'unclear' | 'challenge';
-export type DebateReactionKey = 'bullish' | 'bearish' | 'neutral';
-export type ReactionKey = PanelReactionKey | ShowcaseReactionKey | DebateReactionKey;
-export type ReactionFormat = 'panel' | 'showcase' | 'debate';
+export type ReactionKey = PanelReactionKey | ShowcaseReactionKey;
+export type ReactionFormat = 'panel' | 'showcase';
 
 export interface ReactionDef {
   key: ReactionKey;
