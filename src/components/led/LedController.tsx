@@ -141,6 +141,7 @@ export default function LedController({ panelSessions, showcaseSessions, qaSessi
             format="showcase"
             reactionSessionId={showcaseId}
             displayTitle={team.name}
+            displayLogo={team.logo}
           />
         );
       }

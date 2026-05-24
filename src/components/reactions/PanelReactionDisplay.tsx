@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import QRPoster from '@/components/qa/QRPoster';
 import { useSessionReactions } from '@/hooks/useSessionReactions';
 import { getReactionsForFormat } from '@/lib/reactions';
@@ -21,11 +22,13 @@ export default function PanelReactionDisplay({
   format,
   reactionSessionId,
   displayTitle,
+  displayLogo,
 }: {
   session: Session;
   format: ReactionFormat;
   reactionSessionId?: string;
   displayTitle?: string;
+  displayLogo?: string;
 }) {
   const REACTIONS = getReactionsForFormat(format);
   const effectiveSessionId = reactionSessionId ?? session.id;
@@ -59,13 +62,20 @@ export default function PanelReactionDisplay({
   return (
     <div className="fixed inset-0 z-50 bg-black text-white flex flex-col">
       <header className="flex items-center justify-between gap-6 px-8 py-3 border-b border-[#FFB800]/20 flex-shrink-0">
-        <div className="flex-1 min-w-0">
-          <p className="text-[#FFB800] text-xs font-bold uppercase tracking-[0.3em] mb-1">
-            Live Reactions
-          </p>
-          <h1 className="font-[family-name:var(--font-anton)] uppercase leading-tight text-lg md:text-2xl xl:text-4xl line-clamp-2">
-            {displayTitle ?? session.title}
-          </h1>
+        <div className="flex-1 min-w-0 flex items-center gap-4">
+          {displayLogo && (
+            <div className="relative flex-shrink-0 h-12 w-28">
+              <Image src={displayLogo} alt="" fill sizes="112px" className="object-contain object-left" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-[#FFB800] text-xs font-bold uppercase tracking-[0.3em] mb-1">
+              Live Reactions
+            </p>
+            <h1 className="font-[family-name:var(--font-anton)] uppercase leading-tight text-lg md:text-2xl xl:text-4xl line-clamp-2">
+              {displayTitle ?? session.title}
+            </h1>
+          </div>
         </div>
         <div className="flex flex-col items-center gap-1 flex-shrink-0">
           {qrUrl && <QRPoster url={qrUrl} size={100} />}
