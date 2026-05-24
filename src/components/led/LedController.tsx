@@ -2,21 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { DebateSession, Session } from '@/types';
-import { getReactionFormat } from '@/lib/reactions';
 import PanelReactionDisplay from '@/components/reactions/PanelReactionDisplay';
 import PanelQADisplay from '@/components/qa/PanelQADisplay';
 import DebateReactionDisplay from '@/components/debates/DebateReactionDisplay';
 
-type DisplayMode = 'session-reactions' | 'session-qa' | 'debate-reactions';
+type DisplayMode = 'session-reactions' | 'showcase-reactions' | 'session-qa' | 'debate-reactions';
 
 interface Props {
-  reactionSessions: Session[];
+  panelSessions: Session[];
+  showcaseSessions: Session[];
   qaSessions: Session[];
   debates: DebateSession[];
 }
 
 const MODE_LABELS: Record<DisplayMode, string> = {
   'session-reactions': 'Panel Reactions',
+  'showcase-reactions': 'Showcase Reactions',
   'session-qa': 'Q&A Feed',
   'debate-reactions': 'Debate Reactions',
 };
@@ -25,9 +26,10 @@ function buildSessionOptions(list: Session[]) {
   return list.map((s, i) => ({ id: s.id, label: `Panel ${i + 1}` }));
 }
 
-export default function LedController({ reactionSessions, qaSessions, debates }: Props) {
+export default function LedController({ panelSessions, showcaseSessions, qaSessions, debates }: Props) {
   const [mode, setMode] = useState<DisplayMode>('debate-reactions');
-  const [sessionId, setSessionId] = useState(reactionSessions[0]?.id ?? '');
+  const [sessionId, setSessionId] = useState(panelSessions[0]?.id ?? '');
+  const [showcaseId, setShowcaseId] = useState(showcaseSessions[0]?.id ?? '');
   const [debateId, setDebateId] = useState(debates[0]?.id ?? '');
   const [viewKey, setViewKey] = useState(0);
   const [fadeOverlay, setFadeOverlay] = useState(0);
@@ -47,6 +49,7 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
   function applySwitch(
     newMode: DisplayMode,
     newSessionId: string,
+    newShowcaseId: string,
     newDebateId: string,
   ) {
     if (transitioning.current) return;
@@ -55,6 +58,7 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
     setTimeout(() => {
       setMode(newMode);
       setSessionId(newSessionId);
+      setShowcaseId(newShowcaseId);
       setDebateId(newDebateId);
       setViewKey((k) => k + 1);
       setFadeOverlay(0);
@@ -70,44 +74,57 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
         newSessionId = qaSessions[0]?.id ?? '';
       }
     } else if (newMode === 'session-reactions') {
-      if (!reactionSessions.find((s) => s.id === sessionId)) {
-        newSessionId = reactionSessions[0]?.id ?? '';
+      if (!panelSessions.find((s) => s.id === sessionId)) {
+        newSessionId = panelSessions[0]?.id ?? '';
       }
     }
 
-    applySwitch(newMode, newSessionId, debateId);
+    applySwitch(newMode, newSessionId, showcaseId, debateId);
   }
 
   function handleSelectorChange(id: string) {
     const newSessionId = mode === 'session-reactions' || mode === 'session-qa' ? id : sessionId;
+    const newShowcaseId = mode === 'showcase-reactions' ? id : showcaseId;
     const newDebateId = mode === 'debate-reactions' ? id : debateId;
-    applySwitch(mode, newSessionId, newDebateId);
+    applySwitch(mode, newSessionId, newShowcaseId, newDebateId);
   }
 
   // Selector options for the current mode
   const selectorOptions =
     mode === 'session-reactions'
-      ? buildSessionOptions(reactionSessions)
-      : mode === 'session-qa'
-        ? buildSessionOptions(qaSessions)
-        : debates.map((d, i) => ({ id: d.id, label: `Debate ${i + 1}` }));
+      ? buildSessionOptions(panelSessions)
+      : mode === 'showcase-reactions'
+        ? showcaseSessions.map((s, i) => ({ id: s.id, label: `Showcase ${i + 1}` }))
+        : mode === 'session-qa'
+          ? buildSessionOptions(qaSessions)
+          : debates.map((d, i) => ({ id: d.id, label: `Debate ${i + 1}` }));
 
   const selectorValue =
-    mode === 'session-reactions' || mode === 'session-qa' ? sessionId : debateId;
+    mode === 'showcase-reactions' ? showcaseId
+      : mode === 'debate-reactions' ? debateId
+      : sessionId;
 
   // Status label for the footer
-  const allSessions = [...reactionSessions, ...qaSessions];
   const statusLabel =
-    mode === 'session-reactions' || mode === 'session-qa'
-      ? allSessions.find((s) => s.id === sessionId)?.title ?? ''
-      : debates.find((d) => d.id === debateId)?.question ?? '';
+    mode === 'session-reactions'
+      ? panelSessions.find((s) => s.id === sessionId)?.title ?? ''
+      : mode === 'showcase-reactions'
+        ? showcaseSessions.find((s) => s.id === showcaseId)?.title ?? ''
+        : mode === 'session-qa'
+          ? qaSessions.find((s) => s.id === sessionId)?.title ?? ''
+          : debates.find((d) => d.id === debateId)?.question ?? '';
 
   function renderView() {
     switch (mode) {
       case 'session-reactions': {
-        const s = reactionSessions.find((s) => s.id === sessionId) ?? reactionSessions[0];
+        const s = panelSessions.find((s) => s.id === sessionId) ?? panelSessions[0];
         if (!s) return null;
-        return <PanelReactionDisplay key={viewKey} session={s} format={getReactionFormat(s.type)!} />;
+        return <PanelReactionDisplay key={viewKey} session={s} format="panel" />;
+      }
+      case 'showcase-reactions': {
+        const s = showcaseSessions.find((s) => s.id === showcaseId) ?? showcaseSessions[0];
+        if (!s) return null;
+        return <PanelReactionDisplay key={viewKey} session={s} format="showcase" />;
       }
       case 'session-qa': {
         const s = qaSessions.find((s) => s.id === sessionId) ?? qaSessions[0];
