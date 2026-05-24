@@ -69,6 +69,9 @@ export interface DebateSession {
   context: string;
   bullSummary: string;
   bearSummary: string;
+  bullSpeakerId?: string;
+  bearSpeakerId?: string;
+  moderatorId?: string;
 }
 
 export interface SideEvent {
