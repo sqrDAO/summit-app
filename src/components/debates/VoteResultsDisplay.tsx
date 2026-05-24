@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useDebateVote } from '@/hooks/useDebateVote';
+import QRPoster from '@/components/qa/QRPoster';
 import type { DebateSession } from '@/types';
 
 interface Props {
@@ -11,6 +13,13 @@ interface Props {
 export default function VoteResultsDisplay({ debate, aspect }: Props) {
   const { bullPercent, totalVotes, loading } = useDebateVote(debate.id);
   const bearPercent = 100 - bullPercent;
+  const [qrUrl, setQrUrl] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setQrUrl(`${window.location.origin}/debates`);
+    }
+  }, []);
 
   const isMain = aspect === 'main';
 
@@ -38,6 +47,16 @@ export default function VoteResultsDisplay({ debate, aspect }: Props) {
           <MainLayout debate={debate} bullPercent={bullPercent} bearPercent={bearPercent} totalVotes={totalVotes} loading={loading} />
         ) : (
           <SideLayout debate={debate} bullPercent={bullPercent} bearPercent={bearPercent} totalVotes={totalVotes} loading={loading} />
+        )}
+
+        {/* QR — absolute top-right, shared by both layouts */}
+        {qrUrl && (
+          <div className="absolute top-[2vh] right-[2vw] flex flex-col items-center gap-[0.4vh]">
+            <QRPoster url={qrUrl} size={70} />
+            <p className="text-[#FFB800] font-bold uppercase tracking-wider" style={{ fontSize: 'clamp(0.3rem, 0.7vw, 0.6rem)' }}>
+              Scan to Vote
+            </p>
+          </div>
         )}
       </div>
     </div>

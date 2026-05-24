@@ -15,8 +15,9 @@ export type DebateStance = 'bull' | 'bear';
 
 export type PanelReactionKey = 'agree' | 'clarify' | 'challenge';
 export type ShowcaseReactionKey = 'follow' | 'unclear' | 'challenge';
-export type ReactionKey = PanelReactionKey | ShowcaseReactionKey;
-export type ReactionFormat = 'panel' | 'showcase';
+export type DebateReactionKey = 'bullish' | 'bearish' | 'neutral';
+export type ReactionKey = PanelReactionKey | ShowcaseReactionKey | DebateReactionKey;
+export type ReactionFormat = 'panel' | 'showcase' | 'debate';
 
 export interface ReactionDef {
   key: ReactionKey;
@@ -68,6 +69,9 @@ export interface DebateSession {
   context: string;
   bullSummary: string;
   bearSummary: string;
+  bullSpeakerId?: string;
+  bearSpeakerId?: string;
+  moderatorId?: string;
 }
 
 export interface SideEvent {

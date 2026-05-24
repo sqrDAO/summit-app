@@ -16,7 +16,7 @@ interface Burst {
 
 let burstId = 0;
 
-const REACTIONS = getReactionsForFormat('panel');
+const REACTIONS = getReactionsForFormat('debate');
 
 export default function DebateReactionDisplay({ debate }: { debate: DebateSession }) {
   const { counts, recentEvents } = useSessionReactions(debate.sessionId);

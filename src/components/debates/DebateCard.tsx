@@ -10,6 +10,7 @@ import { formatTime } from '@/lib/utils';
 import { useDebateVote } from '@/hooks/useDebateVote';
 import { useAuth } from '@/context/AuthContext';
 import { useLoginModal } from '@/context/LoginModalContext';
+import { getSpeakerById } from '@/data/speakers';
 import clsx from 'clsx';
 
 interface DebateCardProps {
@@ -25,6 +26,10 @@ export default function DebateCard({ debate, session }: DebateCardProps) {
 
   const hasVoted = myVote !== null;
   const votingOpen = false;
+
+  const bullSpeaker = debate.bullSpeakerId ? getSpeakerById(debate.bullSpeakerId) : null;
+  const bearSpeaker = debate.bearSpeakerId ? getSpeakerById(debate.bearSpeakerId) : null;
+  const moderator = debate.moderatorId ? getSpeakerById(debate.moderatorId) : null;
 
   async function handleVote(stance: DebateStance) {
     if (!user) {
@@ -61,12 +66,19 @@ export default function DebateCard({ debate, session }: DebateCardProps) {
       <div className="flex items-center gap-2 mb-4">
         <div className="flex-1 bg-emerald-500/10 border border-emerald-500/20 rounded px-3 py-2 text-center">
           <p className="text-emerald-400 text-[10px] font-bold uppercase tracking-widest mb-0.5">🐂 Bull</p>
-          <p className="text-white text-xs font-semibold">TBA</p>
+          <p className="text-white text-xs font-semibold">{bullSpeaker ? bullSpeaker.name : 'TBA'}</p>
+          {bullSpeaker && <p className="text-white/40 text-[10px]">{bullSpeaker.company}</p>}
         </div>
-        <span className="text-[#A1A1AA] text-sm font-bold flex-shrink-0">v.</span>
+        <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
+          <span className="text-[#A1A1AA] text-sm font-bold">v.</span>
+          {moderator && (
+            <span className="text-[#A1A1AA] text-[9px] text-center leading-tight">mod: {moderator.name}</span>
+          )}
+        </div>
         <div className="flex-1 bg-red-500/10 border border-red-500/20 rounded px-3 py-2 text-center">
           <p className="text-red-400 text-[10px] font-bold uppercase tracking-widest mb-0.5">🐻 Bear</p>
-          <p className="text-white text-xs font-semibold">TBA</p>
+          <p className="text-white text-xs font-semibold">{bearSpeaker ? bearSpeaker.name : 'TBA'}</p>
+          {bearSpeaker && <p className="text-white/40 text-[10px]">{bearSpeaker.company}</p>}
         </div>
       </div>
 
@@ -125,7 +137,7 @@ export default function DebateCard({ debate, session }: DebateCardProps) {
 
       {/* Live emoji reactions (Google Meet style) */}
       <div className="mt-5">
-        <ReactionBar sessionId={session.id} format="panel" />
+        <ReactionBar sessionId={session.id} format="debate" />
       </div>
     </DogEarCard>
   );

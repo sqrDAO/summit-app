@@ -72,17 +72,6 @@ export default function PartnersPage() {
         );
       })}
 
-      <div className="mt-4 pt-4 border-t border-white/10 text-center">
-        <p className="text-[#A1A1AA] text-xs mb-1">Interested in partnering?</p>
-        <a
-          href="https://docsend.com/view/yv7xnvwfq2cyzdf2"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block mt-1 px-5 py-2.5 bg-[#FFB800] text-black text-xs font-bold rounded hover:bg-[#FFB800]/90 transition-colors"
-        >
-          Become a Partner
-        </a>
-      </div>
     </PageWrapper>
   );
 }
