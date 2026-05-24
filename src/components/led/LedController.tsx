@@ -23,16 +23,8 @@ const MODE_LABELS: Record<DisplayMode, string> = {
   'debate-votes': 'Vote Results',
 };
 
-// Append start time when sessions share a title
 function buildSessionOptions(list: Session[]) {
-  const titleCount = list.reduce<Record<string, number>>((acc, s) => {
-    acc[s.title] = (acc[s.title] ?? 0) + 1;
-    return acc;
-  }, {});
-  return list.map((s) => ({
-    id: s.id,
-    label: titleCount[s.title] > 1 ? `${s.title} (${s.startTime})` : s.title,
-  }));
+  return list.map((s, i) => ({ id: s.id, label: `Panel ${i + 1}` }));
 }
 
 export default function LedController({ reactionSessions, qaSessions, debates }: Props) {
@@ -109,7 +101,7 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
       ? buildSessionOptions(reactionSessions)
       : mode === 'session-qa'
         ? buildSessionOptions(qaSessions)
-        : debates.map((d) => ({ id: d.id, label: d.question }));
+        : debates.map((d, i) => ({ id: d.id, label: `Debate ${i + 1}` }));
 
   const selectorValue =
     mode === 'session-reactions' || mode === 'session-qa' ? sessionId : debateId;
@@ -207,6 +199,14 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
             className="px-3 py-1.5 rounded-sm text-[11px] font-bold uppercase tracking-wider border border-[#FFB800]/40 text-[#FFB800]/70 hover:text-[#FFB800] hover:border-[#FFB800] transition-colors"
           >
             Keynote Speech ↗
+          </a>
+
+          {/* Install QR link */}
+          <a
+            href="/led/install"
+            className="px-3 py-1.5 rounded-sm text-[11px] font-bold uppercase tracking-wider border border-white/20 text-white/50 hover:text-white hover:border-white/40 transition-colors"
+          >
+            Install QR ↗
           </a>
 
           {/* Aspect ratio — only for vote results */}
