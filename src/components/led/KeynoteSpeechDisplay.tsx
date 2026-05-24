@@ -27,18 +27,18 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
   const isDeclaration = slide.id === 's13';
   const isTitle = slide.type === 'title';
 
-  // Scale font sizes down for longer slides so text always fits the screen.
-  const combinedLen = slide.en.length + slide.vn.length;
+  // Scale font sizes based on English text length only (VN is secondary/translation).
+  const enLen = slide.en.length;
   const enFontSize =
-    combinedLen < 300  ? 'clamp(1.8rem, 5.5vh, 4.5rem)' :
-    combinedLen < 500  ? 'clamp(1.4rem, 4.0vh, 3.4rem)' :
-    combinedLen < 700  ? 'clamp(1.1rem, 3.0vh, 2.6rem)' :
-                         'clamp(0.9rem, 2.4vh, 2.1rem)';
+    enLen < 150 ? 'clamp(2.2rem, 6.5vh, 5.5rem)' :
+    enLen < 250 ? 'clamp(1.8rem, 5.0vh, 4.2rem)' :
+    enLen < 400 ? 'clamp(1.4rem, 3.8vh, 3.2rem)' :
+                  'clamp(1.2rem, 3.0vh, 2.6rem)';
   const vnFontSize =
-    combinedLen < 300  ? 'clamp(0.9rem, 2.0vh, 1.6rem)' :
-    combinedLen < 500  ? 'clamp(0.75rem, 1.6vh, 1.3rem)' :
-    combinedLen < 700  ? 'clamp(0.65rem, 1.3vh, 1.1rem)' :
-                         'clamp(0.6rem, 1.1vh, 1.0rem)';
+    enLen < 150 ? 'clamp(0.85rem, 2.2vh, 1.8rem)' :
+    enLen < 250 ? 'clamp(0.8rem, 1.9vh, 1.6rem)' :
+    enLen < 400 ? 'clamp(0.75rem, 1.6vh, 1.3rem)' :
+                  'clamp(0.7rem, 1.4vh, 1.15rem)';
   const adjustedMs = slide.durationMs / pace;
   const progress = adjustedMs >= 99000 ? 1 : Math.min(elapsed / adjustedMs, 1);
 
