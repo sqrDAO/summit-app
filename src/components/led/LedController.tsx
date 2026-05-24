@@ -29,7 +29,9 @@ function buildSessionOptions(list: Session[]) {
 export default function LedController({ panelSessions, showcaseSessions, qaSessions, debates }: Props) {
   const [mode, setMode] = useState<DisplayMode>('debate-reactions');
   const [sessionId, setSessionId] = useState(panelSessions[0]?.id ?? '');
-  const [showcaseId, setShowcaseId] = useState(showcaseSessions[0]?.id ?? '');
+  const [showcaseId, setShowcaseId] = useState(
+    showcaseSessions[0] ? `${showcaseSessions[0].id}-team-0` : '',
+  );
   const [debateId, setDebateId] = useState(debates[0]?.id ?? '');
   const [viewKey, setViewKey] = useState(0);
   const [fadeOverlay, setFadeOverlay] = useState(0);
@@ -94,7 +96,12 @@ export default function LedController({ panelSessions, showcaseSessions, qaSessi
     mode === 'session-reactions'
       ? buildSessionOptions(panelSessions)
       : mode === 'showcase-reactions'
-        ? showcaseSessions.map((s, i) => ({ id: s.id, label: `Showcase ${i + 1}` }))
+        ? showcaseSessions.flatMap((s) =>
+            (s.showcaseTeams ?? []).map((team, i) => ({
+              id: `${s.id}-team-${i}`,
+              label: team.name,
+            })),
+          )
         : mode === 'session-qa'
           ? buildSessionOptions(qaSessions)
           : debates.map((d, i) => ({ id: d.id, label: `Debate ${i + 1}` }));
@@ -109,7 +116,7 @@ export default function LedController({ panelSessions, showcaseSessions, qaSessi
     mode === 'session-reactions'
       ? panelSessions.find((s) => s.id === sessionId)?.title ?? ''
       : mode === 'showcase-reactions'
-        ? showcaseSessions.find((s) => s.id === showcaseId)?.title ?? ''
+        ? selectorOptions.find((o) => o.id === showcaseId)?.label ?? ''
         : mode === 'session-qa'
           ? qaSessions.find((s) => s.id === sessionId)?.title ?? ''
           : debates.find((d) => d.id === debateId)?.question ?? '';
@@ -122,9 +129,20 @@ export default function LedController({ panelSessions, showcaseSessions, qaSessi
         return <PanelReactionDisplay key={viewKey} session={s} format="panel" />;
       }
       case 'showcase-reactions': {
-        const s = showcaseSessions.find((s) => s.id === showcaseId) ?? showcaseSessions[0];
-        if (!s) return null;
-        return <PanelReactionDisplay key={viewKey} session={s} format="showcase" />;
+        const match = showcaseId.match(/^(.+)-team-(\d+)$/);
+        const s = match ? showcaseSessions.find((s) => s.id === match[1]) : showcaseSessions[0];
+        const teamIndex = match ? parseInt(match[2], 10) : 0;
+        const team = s?.showcaseTeams?.[teamIndex];
+        if (!s || !team) return null;
+        return (
+          <PanelReactionDisplay
+            key={viewKey}
+            session={s}
+            format="showcase"
+            reactionSessionId={showcaseId}
+            displayTitle={team.name}
+          />
+        );
       }
       case 'session-qa': {
         const s = qaSessions.find((s) => s.id === sessionId) ?? qaSessions[0];

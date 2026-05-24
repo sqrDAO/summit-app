@@ -19,12 +19,17 @@ let burstId = 0;
 export default function PanelReactionDisplay({
   session,
   format,
+  reactionSessionId,
+  displayTitle,
 }: {
   session: Session;
   format: ReactionFormat;
+  reactionSessionId?: string;
+  displayTitle?: string;
 }) {
   const REACTIONS = getReactionsForFormat(format);
-  const { counts, recentEvents } = useSessionReactions(session.id);
+  const effectiveSessionId = reactionSessionId ?? session.id;
+  const { counts, recentEvents } = useSessionReactions(effectiveSessionId);
   const [qrUrl, setQrUrl] = useState('');
   const [bursts, setBursts] = useState<Burst[]>([]);
   const seenRef = useRef<Set<string>>(new Set());
@@ -59,7 +64,7 @@ export default function PanelReactionDisplay({
             Live Reactions
           </p>
           <h1 className="font-[family-name:var(--font-anton)] uppercase leading-tight text-lg md:text-2xl xl:text-4xl line-clamp-2">
-            {session.title}
+            {displayTitle ?? session.title}
           </h1>
         </div>
         <div className="flex flex-col items-center gap-1 flex-shrink-0">
