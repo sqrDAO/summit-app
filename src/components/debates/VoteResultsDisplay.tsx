@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useDebateVote } from '@/hooks/useDebateVote';
+import QRPoster from '@/components/qa/QRPoster';
 import type { DebateSession } from '@/types';
 
 interface Props {
@@ -11,6 +13,13 @@ interface Props {
 export default function VoteResultsDisplay({ debate, aspect }: Props) {
   const { bullPercent, totalVotes, loading } = useDebateVote(debate.id);
   const bearPercent = 100 - bullPercent;
+  const [qrUrl, setQrUrl] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setQrUrl(`${window.location.origin}/debates`);
+    }
+  }, []);
 
   const isMain = aspect === 'main';
 
@@ -35,9 +44,9 @@ export default function VoteResultsDisplay({ debate, aspect }: Props) {
         className="relative flex bg-black text-white"
       >
         {isMain ? (
-          <MainLayout debate={debate} bullPercent={bullPercent} bearPercent={bearPercent} totalVotes={totalVotes} loading={loading} />
+          <MainLayout debate={debate} bullPercent={bullPercent} bearPercent={bearPercent} totalVotes={totalVotes} loading={loading} qrUrl={qrUrl} />
         ) : (
-          <SideLayout debate={debate} bullPercent={bullPercent} bearPercent={bearPercent} totalVotes={totalVotes} loading={loading} />
+          <SideLayout debate={debate} bullPercent={bullPercent} bearPercent={bearPercent} totalVotes={totalVotes} loading={loading} qrUrl={qrUrl} />
         )}
       </div>
     </div>
@@ -50,10 +59,11 @@ interface LayoutProps {
   bearPercent: number;
   totalVotes: number;
   loading: boolean;
+  qrUrl: string;
 }
 
 // 10:3 — wide banner: left = question/context, right = vote percentages + bar
-function MainLayout({ debate, bullPercent, bearPercent, totalVotes, loading }: LayoutProps) {
+function MainLayout({ debate, bullPercent, bearPercent, totalVotes, loading, qrUrl }: LayoutProps) {
   return (
     <div className="w-full h-full flex gap-[3vw] px-[3vw] py-[2vh] items-center">
       {/* Left: question + summaries */}
@@ -141,19 +151,29 @@ function MainLayout({ debate, bullPercent, bearPercent, totalVotes, loading }: L
           {loading ? '—' : `${totalVotes.toLocaleString()} vote${totalVotes !== 1 ? 's' : ''}`}
         </p>
 
-        <p
-          className="font-[family-name:var(--font-anton)] uppercase tracking-widest text-[#FFB800] text-center"
-          style={{ fontSize: 'clamp(0.4rem, 0.8vw, 0.7rem)' }}
-        >
-          Web3 Builders&apos; Summit · LFBUIDL 2026
-        </p>
+        <div className="flex items-center justify-between gap-[1vw]">
+          <p
+            className="font-[family-name:var(--font-anton)] uppercase tracking-widest text-[#FFB800]"
+            style={{ fontSize: 'clamp(0.4rem, 0.8vw, 0.7rem)' }}
+          >
+            Web3 Builders&apos; Summit · LFBUIDL 2026
+          </p>
+          {qrUrl && (
+            <div className="flex flex-col items-center gap-[0.3vh]">
+              <QRPoster url={qrUrl} size={60} />
+              <p className="text-[#FFB800] font-bold uppercase tracking-wider" style={{ fontSize: 'clamp(0.3rem, 0.6vw, 0.55rem)' }}>
+                Scan to Vote
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
 // 9:5 — horizontal split: left = question/label, right = percentages + bar
-function SideLayout({ debate, bullPercent, bearPercent, totalVotes, loading }: LayoutProps) {
+function SideLayout({ debate, bullPercent, bearPercent, totalVotes, loading, qrUrl }: LayoutProps) {
   return (
     <div className="w-full h-full flex gap-[3vw] px-[3vw] py-[2.5vh] items-center">
       {/* Left: label + question */}
@@ -233,19 +253,29 @@ function SideLayout({ debate, bullPercent, bearPercent, totalVotes, loading }: L
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between">
-          <p
-            className="text-[#A1A1AA] tabular-nums"
-            style={{ fontSize: 'clamp(0.4rem, 1vw, 0.9rem)' }}
-          >
-            {loading ? '—' : `${totalVotes.toLocaleString()} vote${totalVotes !== 1 ? 's' : ''}`}
-          </p>
-          <p
-            className="font-[family-name:var(--font-anton)] uppercase tracking-widest text-[#FFB800]"
-            style={{ fontSize: 'clamp(0.4rem, 0.9vw, 0.8rem)' }}
-          >
-            LFBUIDL 2026
-          </p>
+        <div className="flex items-center justify-between gap-[1vw]">
+          <div>
+            <p
+              className="text-[#A1A1AA] tabular-nums"
+              style={{ fontSize: 'clamp(0.4rem, 1vw, 0.9rem)' }}
+            >
+              {loading ? '—' : `${totalVotes.toLocaleString()} vote${totalVotes !== 1 ? 's' : ''}`}
+            </p>
+            <p
+              className="font-[family-name:var(--font-anton)] uppercase tracking-widest text-[#FFB800]"
+              style={{ fontSize: 'clamp(0.4rem, 0.9vw, 0.8rem)' }}
+            >
+              LFBUIDL 2026
+            </p>
+          </div>
+          {qrUrl && (
+            <div className="flex flex-col items-center gap-[0.3vh]">
+              <QRPoster url={qrUrl} size={70} />
+              <p className="text-[#FFB800] font-bold uppercase tracking-wider" style={{ fontSize: 'clamp(0.3rem, 0.7vw, 0.6rem)' }}>
+                Scan to Vote
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>
