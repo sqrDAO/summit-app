@@ -20,8 +20,8 @@ interface Floater {
 
 let floaterIdCounter = 0;
 
-// Flip to true on event day (May 25) — keep false on main until then
-const reactionsOpen = false;
+// dev: true for testing — flip to true on main on event day (May 25), never before
+const reactionsOpen = true;
 
 export default function ReactionBar({ sessionId, format, showLabels = false }: ReactionBarProps) {
   const reactions = getReactionsForFormat(format);
