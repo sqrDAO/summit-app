@@ -78,8 +78,8 @@ export const le_son_phong_keynote: KeynoteSpeech = {
     {
       id: 's07',
       type: 'content',
-      vn: 'Chúng tôi tin rằng, không có công nghệ nào tự tạo ra giá trị, nếu không có những con người dấn thân để xây dựng nó. Vì vậy, định hướng của Summit năm nay rất đúng tinh thần mà Đà Nẵng theo đuổi: đặt builder - các kỹ sư, lập trình viên, nhà sáng lập startup - vào vị trí trung tâm của hệ sinh thái, từ đó giúp họ kết nối với cơ quan quản lý chính sách, quỹ đầu tư và các đối tác chuyên môn nhằm hỗ trợ định hướng phát triển bền vững.',
-      en: 'We believe that no technology creates value on its own without people committed to building it. For that reason, the direction set by this year\'s Summit aligns precisely with the spirit Da Nang pursues: placing builders — engineers, programmers, startup founders — at the center of the ecosystem, and from there helping them connect with policy regulators, investment funds, and specialist partners to support sustainable growth.',
+      vn: 'Không có công nghệ nào tự tạo ra giá trị nếu không có người xây dựng. Định hướng Summit năm nay đúng tinh thần Đà Nẵng: đặt builder — kỹ sư, lập trình viên, nhà sáng lập — vào trung tâm hệ sinh thái, kết nối họ với cơ quan quản lý, quỹ đầu tư và đối tác chuyên môn.',
+      en: 'No technology creates value without people to build it. This Summit aligns with Da Nang\'s mission: placing builders at the center — connecting engineers, developers, and founders with regulators, investors, and specialist partners.',
       durationMs: 20000,
     },
     {
