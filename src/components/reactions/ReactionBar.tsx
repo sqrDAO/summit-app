@@ -8,6 +8,7 @@ import type { ReactionFormat, ReactionKey } from '@/types';
 interface ReactionBarProps {
   sessionId: string;
   format: ReactionFormat;
+  showLabels?: boolean;
 }
 
 interface Floater {
@@ -22,7 +23,7 @@ let floaterIdCounter = 0;
 // Flip to true on event day (May 25) — keep false on main until then
 const reactionsOpen = false;
 
-export default function ReactionBar({ sessionId, format }: ReactionBarProps) {
+export default function ReactionBar({ sessionId, format, showLabels = false }: ReactionBarProps) {
   const reactions = getReactionsForFormat(format);
   const { recentEvents, sendReaction, clientId } = useSessionReactions(sessionId);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -82,12 +83,18 @@ export default function ReactionBar({ sessionId, format }: ReactionBarProps) {
           onClick={() => handleTap(r.key)}
           aria-label={r.label}
           disabled={!reactionsOpen}
-          className="text-2xl p-2 rounded-full transition-transform duration-150
-            hover:scale-125 hover:bg-white/10
+          className={`flex flex-col items-center gap-1 rounded-xl transition-transform duration-150
+            hover:scale-110 hover:bg-white/10
             active:scale-95
-            disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-transparent"
+            disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-transparent
+            ${showLabels ? 'px-4 py-2' : 'p-2'}`}
         >
-          {r.emoji}
+          <span className="text-2xl leading-none">{r.emoji}</span>
+          {showLabels && (
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA] leading-none whitespace-nowrap">
+              {r.label}
+            </span>
+          )}
         </button>
       ))}
 

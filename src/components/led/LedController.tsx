@@ -6,9 +6,8 @@ import { getReactionFormat } from '@/lib/reactions';
 import PanelReactionDisplay from '@/components/reactions/PanelReactionDisplay';
 import PanelQADisplay from '@/components/qa/PanelQADisplay';
 import DebateReactionDisplay from '@/components/debates/DebateReactionDisplay';
-import VoteResultsDisplay from '@/components/debates/VoteResultsDisplay';
 
-type DisplayMode = 'session-reactions' | 'session-qa' | 'debate-reactions' | 'debate-votes';
+type DisplayMode = 'session-reactions' | 'session-qa' | 'debate-reactions';
 
 interface Props {
   reactionSessions: Session[];
@@ -20,7 +19,6 @@ const MODE_LABELS: Record<DisplayMode, string> = {
   'session-reactions': 'Panel Reactions',
   'session-qa': 'Q&A Feed',
   'debate-reactions': 'Debate Reactions',
-  'debate-votes': 'Vote Results',
 };
 
 function buildSessionOptions(list: Session[]) {
@@ -28,10 +26,9 @@ function buildSessionOptions(list: Session[]) {
 }
 
 export default function LedController({ reactionSessions, qaSessions, debates }: Props) {
-  const [mode, setMode] = useState<DisplayMode>('debate-votes');
+  const [mode, setMode] = useState<DisplayMode>('debate-reactions');
   const [sessionId, setSessionId] = useState(reactionSessions[0]?.id ?? '');
   const [debateId, setDebateId] = useState(debates[0]?.id ?? '');
-  const [aspect, setAspect] = useState<'main' | 'side'>('side');
   const [viewKey, setViewKey] = useState(0);
   const [fadeOverlay, setFadeOverlay] = useState(0);
   const [controlsOpen, setControlsOpen] = useState(true);
@@ -51,7 +48,6 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
     newMode: DisplayMode,
     newSessionId: string,
     newDebateId: string,
-    newAspect: 'main' | 'side',
   ) {
     if (transitioning.current) return;
     transitioning.current = true;
@@ -60,7 +56,6 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
       setMode(newMode);
       setSessionId(newSessionId);
       setDebateId(newDebateId);
-      setAspect(newAspect);
       setViewKey((k) => k + 1);
       setFadeOverlay(0);
       transitioning.current = false;
@@ -68,9 +63,7 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
   }
 
   function handleModeChange(newMode: DisplayMode) {
-    // Pick a valid default ID for the new mode
     let newSessionId = sessionId;
-    let newDebateId = debateId;
 
     if (newMode === 'session-qa') {
       if (!qaSessions.find((s) => s.id === sessionId)) {
@@ -82,17 +75,13 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
       }
     }
 
-    applySwitch(newMode, newSessionId, newDebateId, aspect);
+    applySwitch(newMode, newSessionId, debateId);
   }
 
   function handleSelectorChange(id: string) {
     const newSessionId = mode === 'session-reactions' || mode === 'session-qa' ? id : sessionId;
-    const newDebateId = mode === 'debate-reactions' || mode === 'debate-votes' ? id : debateId;
-    applySwitch(mode, newSessionId, newDebateId, aspect);
-  }
-
-  function handleAspectChange(newAspect: 'main' | 'side') {
-    applySwitch(mode, sessionId, debateId, newAspect);
+    const newDebateId = mode === 'debate-reactions' ? id : debateId;
+    applySwitch(mode, newSessionId, newDebateId);
   }
 
   // Selector options for the current mode
@@ -129,11 +118,6 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
         const d = debates.find((d) => d.id === debateId) ?? debates[0];
         if (!d) return null;
         return <DebateReactionDisplay key={viewKey} debate={d} />;
-      }
-      case 'debate-votes': {
-        const d = debates.find((d) => d.id === debateId) ?? debates[0];
-        if (!d) return null;
-        return <VoteResultsDisplay key={viewKey} debate={d} aspect={aspect} />;
       }
     }
   }
@@ -208,25 +192,6 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
           >
             Install QR ↗
           </a>
-
-          {/* Aspect ratio — only for vote results */}
-          {mode === 'debate-votes' && (
-            <div className="flex gap-1">
-              {(['side', 'main'] as const).map((a) => (
-                <button
-                  key={a}
-                  onClick={() => handleAspectChange(a)}
-                  className={`px-3 py-1.5 rounded-sm text-[11px] font-bold uppercase tracking-wider transition-colors ${
-                    aspect === a
-                      ? 'bg-[#FFB800] text-black'
-                      : 'text-white/50 hover:text-white border border-white/20 hover:border-white/40'
-                  }`}
-                >
-                  {a === 'main' ? 'Main 10∶3' : 'Side Wings 9∶5'}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Status line */}
@@ -238,12 +203,6 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
             <>
               <span className="text-white/10">·</span>
               <span className="truncate max-w-xs">{statusLabel}</span>
-            </>
-          )}
-          {mode === 'debate-votes' && (
-            <>
-              <span className="text-white/10">·</span>
-              <span>{aspect === 'main' ? '10∶3 Main' : '9∶5 Side Wings'}</span>
             </>
           )}
         </div>
