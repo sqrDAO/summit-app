@@ -48,3 +48,4 @@ yarn-error.log*
 next-env.d.ts
 .firecrawl/
 .gstack/
+stress/
