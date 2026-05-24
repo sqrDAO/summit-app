@@ -12,9 +12,15 @@ const SHOWCASE_REACTIONS: ReactionDef[] = [
   { key: 'challenge', emoji: '❌', label: 'Challenge' },
 ];
 
+const DEBATE_REACTIONS: ReactionDef[] = [
+  { key: 'bullish', emoji: '🐂', label: 'Bullish' },
+  { key: 'bearish', emoji: '🐻', label: 'Bearish' },
+  { key: 'neutral', emoji: '⚖️', label: 'Neutral' },
+];
+
 const FORMAT_BY_TYPE: Partial<Record<SessionType, ReactionFormat>> = {
   panel: 'panel',
-  debate: 'panel',
+  debate: 'debate',
   showcase: 'showcase',
 };
 
@@ -23,7 +29,9 @@ export function getReactionFormat(type: SessionType): ReactionFormat | null {
 }
 
 export function getReactionsForFormat(format: ReactionFormat): ReactionDef[] {
-  return format === 'panel' ? PANEL_REACTIONS : SHOWCASE_REACTIONS;
+  if (format === 'panel') return PANEL_REACTIONS;
+  if (format === 'debate') return DEBATE_REACTIONS;
+  return SHOWCASE_REACTIONS;
 }
 
 export function getReactionsForSession(session: Pick<Session, 'type'>): ReactionDef[] | null {

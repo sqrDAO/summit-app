@@ -125,7 +125,7 @@ export default function DebateCard({ debate, session }: DebateCardProps) {
 
       {/* Live emoji reactions (Google Meet style) */}
       <div className="mt-5">
-        <ReactionBar sessionId={session.id} format="panel" />
+        <ReactionBar sessionId={session.id} format="debate" />
       </div>
     </DogEarCard>
   );
