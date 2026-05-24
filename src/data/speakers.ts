@@ -2,12 +2,12 @@ import { Speaker } from '@/types';
 
 export const speakers: Speaker[] = [
   {
-    id: 'ho-ky-minh',
-    name: 'Ho Ky Minh',
-    title: 'Permanent Vice Chairman',
-    company: 'Da Nang City People\'s Committee',
-    bio: 'Mr. Ho Ky Minh is the Permanent Vice Chairman of the Da Nang City People\'s Committee, overseeing the city\'s strategic planning including blockchain and digital economy adoption.',
-    photoUrl: '/images/speakers/ho-ky-minh.jpg',
+    id: 'le-son-phong',
+    name: 'Le Son Phong',
+    title: 'Vice Director',
+    company: 'Da Nang City\'s Department of Science & Technology',
+    bio: 'Mr. Le Son Phong is the Vice Director of Da Nang City\'s Department of Science & Technology, overseeing the city\'s strategic planning including blockchain and digital economy adoption.',
+    photoUrl: '/images/speakers/le-son-phong.jpg',
     socials: {},
     sessionIds: ['opening-keynote'],
     isFeatured: true,

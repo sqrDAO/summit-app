@@ -12,11 +12,11 @@ export interface KeynoteSpeech {
   slides: KeynoteSlide[];
 }
 
-export const ho_ky_minh_keynote: KeynoteSpeech = {
-  id: 'ho-ky-minh-opening-2026',
+export const le_son_phong_keynote: KeynoteSpeech = {
+  id: 'le-son-phong-opening-2026',
   speaker: {
-    vn: 'Ông Hồ Kỳ Minh — Phó Chủ tịch Thường trực UBND TP. Đà Nẵng',
-    en: 'Mr. Ho Ky Minh — Permanent Vice Chairman, Da Nang People\'s Committee',
+    vn: 'Ông Lê Sơn Phong — Phó Giám đốc Sở Khoa học & Công nghệ TP. Đà Nẵng',
+    en: 'Mr. Le Son Phong — Vice Director, Da Nang City\'s Department of Science & Technology',
   },
   slides: [
     {
@@ -120,4 +120,4 @@ export const ho_ky_minh_keynote: KeynoteSpeech = {
   ],
 };
 
-export const KEYNOTE_SPEECHES: KeynoteSpeech[] = [ho_ky_minh_keynote];
+export const KEYNOTE_SPEECHES: KeynoteSpeech[] = [le_son_phong_keynote];
