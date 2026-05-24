@@ -26,6 +26,19 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
   const slide = slides[idx];
   const isDeclaration = slide.id === 's13';
   const isTitle = slide.type === 'title';
+
+  // Scale font sizes down for longer slides so text always fits the screen.
+  const combinedLen = slide.en.length + slide.vn.length;
+  const enFontSize =
+    combinedLen < 300  ? 'clamp(1.8rem, 5.5vh, 4.5rem)' :
+    combinedLen < 500  ? 'clamp(1.4rem, 4.0vh, 3.4rem)' :
+    combinedLen < 700  ? 'clamp(1.1rem, 3.0vh, 2.6rem)' :
+                         'clamp(0.9rem, 2.4vh, 2.1rem)';
+  const vnFontSize =
+    combinedLen < 300  ? 'clamp(0.9rem, 2.0vh, 1.6rem)' :
+    combinedLen < 500  ? 'clamp(0.75rem, 1.6vh, 1.3rem)' :
+    combinedLen < 700  ? 'clamp(0.65rem, 1.3vh, 1.1rem)' :
+                         'clamp(0.6rem, 1.1vh, 1.0rem)';
   const adjustedMs = slide.durationMs / pace;
   const progress = adjustedMs >= 99000 ? 1 : Math.min(elapsed / adjustedMs, 1);
 
@@ -117,7 +130,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
         <div className="flex flex-col items-center justify-center text-center gap-[3vh] w-full">
           <p
             className="font-bold leading-snug text-[#FFB800]"
-            style={{ fontSize: 'clamp(2rem, 6.5vh, 5.5rem)' }}
+            style={{ fontSize: enFontSize }}
           >
             {slide.en}
           </p>
@@ -128,7 +141,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
           </div>
           <p
             className="text-white/40 italic"
-            style={{ fontSize: 'clamp(0.9rem, 2vh, 1.6rem)' }}
+            style={{ fontSize: vnFontSize }}
           >
             {slide.vn}
           </p>
@@ -140,7 +153,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
       <div className="flex flex-col justify-center gap-[2.5vh] w-full">
         <p
           className="font-bold leading-snug text-white"
-          style={{ fontSize: 'clamp(1.8rem, 5.5vh, 4.5rem)' }}
+          style={{ fontSize: enFontSize }}
         >
           {slide.en}
         </p>
@@ -151,7 +164,7 @@ export default function KeynoteSpeechDisplay({ speech }: Props) {
         </div>
         <p
           className="text-white/40 leading-relaxed"
-          style={{ fontSize: 'clamp(0.9rem, 2vh, 1.6rem)' }}
+          style={{ fontSize: vnFontSize }}
         >
           {slide.vn}
         </p>

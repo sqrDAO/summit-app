@@ -4,6 +4,15 @@ import { useEffect, useState } from 'react';
 
 export default function InstallQRDisplay() {
   const [qrDataUrl, setQrDataUrl] = useState('');
+  const [controlsOpen, setControlsOpen] = useState(true);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setControlsOpen((v) => !v);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -23,6 +32,7 @@ export default function InstallQRDisplay() {
   }, []);
 
   return (
+    <>
     <div className="fixed inset-0 bg-black flex items-center justify-center">
       <div className="w-full h-full flex items-center px-[5vw] gap-[4vw]">
 
@@ -87,5 +97,41 @@ export default function InstallQRDisplay() {
 
       </div>
     </div>
+
+    {/* Toggle button — always visible, bottom-right */}
+    <button
+      className="fixed bottom-4 right-4 z-[65] bg-black/70 border border-white/20 text-white/60 hover:text-white text-[11px] font-mono px-3 py-1.5 rounded-sm backdrop-blur-sm hover:bg-black/90 transition-all select-none"
+      onClick={() => setControlsOpen((v) => !v)}
+    >
+      {controlsOpen ? '✕ hide' : '⚙ controls'}
+    </button>
+
+    {/* Control panel — slides up from bottom */}
+    <div
+      className={`fixed bottom-0 left-0 right-0 z-[60] bg-black/95 border-t border-white/10 backdrop-blur-md transition-transform duration-300 ease-in-out ${
+        controlsOpen ? 'translate-y-0' : 'translate-y-full'
+      }`}
+    >
+      <div className="px-5 pt-4 pb-3 flex flex-wrap items-center gap-3">
+        <a
+          href="/led"
+          className="px-3 py-1.5 rounded-sm text-[11px] font-bold uppercase tracking-wider border border-white/20 text-white/50 hover:text-white hover:border-white/40 transition-colors"
+        >
+          ← LED Controller
+        </a>
+        <a
+          href="/led/keynote"
+          className="px-3 py-1.5 rounded-sm text-[11px] font-bold uppercase tracking-wider border border-[#FFB800]/40 text-[#FFB800]/70 hover:text-[#FFB800] hover:border-[#FFB800] transition-colors"
+        >
+          Keynote Speech ↗
+        </a>
+      </div>
+      <div className="px-5 pb-3 flex items-center gap-3 text-[10px] font-mono text-white/30">
+        <span>ESC to toggle</span>
+        <span className="text-white/10">·</span>
+        <span className="text-[#FFB800]/60">Install QR</span>
+      </div>
+    </div>
+  </>
   );
 }
