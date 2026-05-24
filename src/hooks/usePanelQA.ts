@@ -16,6 +16,41 @@ async function getDb() {
   return _db;
 }
 
+// Upvote retry config. Under heavy contention (~200 concurrent upvotes on one
+// question), Firestore's transaction may exhaust its internal retries and
+// surface PERMISSION_DENIED — the rule sees a stale upvoteCount and rejects
+// the +1 write. Wrapping in a client-side retry with exponential backoff +
+// jitter lets each attempt re-read fresh state and succeed.
+const UPVOTE_MAX_ATTEMPTS = 5;
+const UPVOTE_BASE_BACKOFF_MS = 100;
+
+const RETRYABLE_ERROR_CODES = new Set([
+  'permission-denied',   // rule rejected because read snapshot was stale
+  'aborted',             // Firestore optimistic concurrency conflict
+  'failed-precondition', // server-side write precondition failed
+  'unavailable',         // transient network / server unavailable
+  'deadline-exceeded',
+]);
+
+async function runUpvoteWithRetry<T>(fn: () => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < UPVOTE_MAX_ATTEMPTS; attempt++) {
+    try {
+      return await fn();
+    } catch (e) {
+      lastError = e;
+      const code = (e as { code?: string })?.code ?? '';
+      if (!RETRYABLE_ERROR_CODES.has(code)) throw e;
+      if (attempt === UPVOTE_MAX_ATTEMPTS - 1) break;
+      // Exponential backoff with jitter: 100, 200, 400, 800ms (+ up to 50% jitter)
+      const base = UPVOTE_BASE_BACKOFF_MS * Math.pow(2, attempt);
+      const jitter = Math.random() * base * 0.5;
+      await new Promise((r) => setTimeout(r, base + jitter));
+    }
+  }
+  throw lastError;
+}
+
 function upvotedStorageKey(sessionId: string, deviceId: string) {
   return `summit_qa_upvoted_${sessionId}_${deviceId}`;
 }
@@ -161,12 +196,14 @@ export function usePanelQA(sessionId: string, options: UsePanelQAOptions = {}): 
     const upvoterRef = doc(db, 'panelQA', sessionId, 'questions', qid, 'upvoters', deviceId);
 
     try {
-      await runTransaction(db, async (tx) => {
-        const [qSnap, upSnap] = await Promise.all([tx.get(questionRef), tx.get(upvoterRef)]);
-        if (!qSnap.exists() || upSnap.exists()) return;
-        tx.set(upvoterRef, { createdAt: serverTimestamp() });
-        tx.update(questionRef, { upvoteCount: (qSnap.data().upvoteCount ?? 0) + 1 });
-      });
+      await runUpvoteWithRetry(() =>
+        runTransaction(db, async (tx) => {
+          const [qSnap, upSnap] = await Promise.all([tx.get(questionRef), tx.get(upvoterRef)]);
+          if (!qSnap.exists() || upSnap.exists()) return;
+          tx.set(upvoterRef, { createdAt: serverTimestamp() });
+          tx.update(questionRef, { upvoteCount: (qSnap.data().upvoteCount ?? 0) + 1 });
+        }),
+      );
     } catch {
       // Roll back optimistic lock so the user can retry, and remove from cache.
       // Errors are swallowed (not surfaced as toast) — the visible un-disable
