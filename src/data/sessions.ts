@@ -319,20 +319,6 @@ export const sessions: Session[] = [
     tags: ['dinner', 'closing'],
   },
 
-  // ── MAY 25 — DAVAS GOLF & PRE-DAVAS (alongside Summit) ───
-  {
-    id: 'davas-golf',
-    title: 'DAVAS Champion Golf Tournament',
-    description: '50 domestic and international teams compete in a full-day golf championship running alongside the summit.',
-    date: '2026-05-25',
-    startTime: '07:00',
-    endTime: '17:00',
-    phase: 'morning',
-    type: 'networking',
-    speakerIds: [],
-    tags: ['golf', 'tournament', 'davas'],
-  },
-
   // ── MAY 26 — DAVAS 2026 OPENING SESSION ──────────────────
   // Venue: Ariyana International Convention Centre, 107 Vo Nguyen Giap St, Da Nang
   {

@@ -76,7 +76,7 @@ export default function HomePage() {
             date: 'May 25',
             day: 'Mon',
             title: "Web3 Builders' Summit",
-            desc: 'Main stage talks, panels, debates + DAVAS Golf',
+            desc: 'Main stage talks, panels, debates',
             highlight: true,
           },
           {
