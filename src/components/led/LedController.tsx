@@ -201,6 +201,14 @@ export default function LedController({ reactionSessions, qaSessions, debates }:
             Keynote Speech ↗
           </a>
 
+          {/* Install QR link */}
+          <a
+            href="/led/install"
+            className="px-3 py-1.5 rounded-sm text-[11px] font-bold uppercase tracking-wider border border-white/20 text-white/50 hover:text-white hover:border-white/40 transition-colors"
+          >
+            Install QR ↗
+          </a>
+
           {/* Aspect ratio — only for vote results */}
           {mode === 'debate-votes' && (
             <div className="flex gap-1">
