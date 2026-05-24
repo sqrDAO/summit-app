@@ -11,6 +11,7 @@ import { getDebateById } from '@/data/debates';
 import { formatTime, getDurationMins, getSessionTypeLabel } from '@/lib/utils';
 import { getReactionFormat } from '@/lib/reactions';
 import ReactionBar from '@/components/reactions/ReactionBar';
+import ShowcaseReactionSection from '@/components/reactions/ShowcaseReactionSection';
 
 const typeBadgeVariant: Record<string, 'gold' | 'purple' | 'green' | 'red' | 'gray' | 'blue'> = {
   keynote: 'gold',
@@ -124,7 +125,11 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
 
       {/* Live emoji reactions */}
       {reactionFormat && (
-        <ReactionBar sessionId={session.id} format={reactionFormat} />
+        session.type === 'showcase' && session.showcaseTeams?.length ? (
+          <ShowcaseReactionSection sessionId={session.id} teams={session.showcaseTeams} />
+        ) : (
+          <ReactionBar sessionId={session.id} format={reactionFormat} />
+        )
       )}
 
       {/* Speakers */}
