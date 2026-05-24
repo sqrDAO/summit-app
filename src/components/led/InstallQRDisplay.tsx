@@ -4,12 +4,10 @@ import { useEffect, useState } from 'react';
 
 export default function InstallQRDisplay() {
   const [qrDataUrl, setQrDataUrl] = useState('');
-  const [appUrl, setAppUrl] = useState('');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = window.location.origin;
-    setAppUrl(url.replace(/^https?:\/\//, ''));
 
     let cancelled = false;
     (async () => {
@@ -85,14 +83,6 @@ export default function InstallQRDisplay() {
               <div className="w-full h-full bg-[#FFB800]/30 animate-pulse rounded" />
             )}
           </div>
-          {appUrl && (
-            <p
-              className="text-[#FFB800]/60 font-mono tracking-wider text-center"
-              style={{ fontSize: 'clamp(0.4rem, 1vw, 0.9rem)' }}
-            >
-              {appUrl}
-            </p>
-          )}
         </div>
 
       </div>
