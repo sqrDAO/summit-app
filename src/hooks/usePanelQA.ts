@@ -16,27 +16,76 @@ async function getDb() {
   return _db;
 }
 
+function upvotedStorageKey(sessionId: string, deviceId: string) {
+  return `summit_qa_upvoted_${sessionId}_${deviceId}`;
+}
+
+function readUpvotedFromStorage(sessionId: string, deviceId: string): Set<string> {
+  if (typeof window === 'undefined' || !deviceId) return new Set();
+  try {
+    const raw = localStorage.getItem(upvotedStorageKey(sessionId, deviceId));
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function writeUpvotedToStorage(sessionId: string, deviceId: string, set: Set<string>) {
+  if (typeof window === 'undefined' || !deviceId) return;
+  try {
+    localStorage.setItem(upvotedStorageKey(sessionId, deviceId), JSON.stringify(Array.from(set)));
+  } catch {
+    // Storage full or disabled — fall back to in-memory only, no crash.
+  }
+}
+
+interface UsePanelQAOptions {
+  // LED projection views never upvote — skip per-question tracking to save reads.
+  readOnly?: boolean;
+}
+
 interface UsePanelQAResult {
   questions: PanelQuestion[];
   loading: boolean;
+  error: string | null;
   submit: (text: string) => Promise<void>;
   upvote: (qid: string) => Promise<void>;
   deviceId: string;
 }
 
-export function usePanelQA(sessionId: string): UsePanelQAResult {
+export function usePanelQA(sessionId: string, options: UsePanelQAOptions = {}): UsePanelQAResult {
+  const { readOnly = false } = options;
+
   const [questions, setQuestions] = useState<PanelQuestion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [upvotedSet, setUpvotedSet] = useState<Set<string>>(new Set());
   const deviceIdRef = useRef<string>('');
 
   if (!deviceIdRef.current) deviceIdRef.current = getDeviceId();
   const deviceId = deviceIdRef.current;
 
-  // Live questions stream, sorted client-side by upvotes desc, then createdAt desc.
+  // Seed upvotedSet from localStorage whenever sessionId changes — this both
+  // (a) eliminates the per-question N+1 getDoc hydration we used to do, and
+  // (b) resets stale state when switching between panel sessions.
+  useEffect(() => {
+    if (readOnly) {
+      setUpvotedSet(new Set());
+      return;
+    }
+    setUpvotedSet(readUpvotedFromStorage(sessionId, deviceId));
+  }, [sessionId, deviceId, readOnly]);
+
+  // Live questions stream. No limit — per-change deltas are efficient over the
+  // wire (only the modified doc is sent), and cold-start cost is bounded by how
+  // many questions a session actually accumulates (realistically < 100).
   useEffect(() => {
     let unsub: (() => void) | undefined;
     let cancelled = false;
+    setLoading(true);
+    setError(null);
 
     (async () => {
       const db = await getDb();
@@ -66,56 +115,26 @@ export function usePanelQA(sessionId: string): UsePanelQAResult {
           setQuestions(next);
           setLoading(false);
         },
-        () => setLoading(false),
+        (e) => {
+          setError(e.message || 'Connection lost');
+          setLoading(false);
+        },
       );
     })();
 
     return () => { cancelled = true; unsub?.(); };
   }, [sessionId]);
 
-  // On first load, fetch the set of question IDs this device has upvoted.
-  // Cheap because we only check upvoters/{deviceId} for currently visible questions.
-  useEffect(() => {
-    if (loading || questions.length === 0) return;
-    let cancelled = false;
-
-    (async () => {
-      const db = await getDb();
-      if (cancelled) return;
-      const { doc, getDoc } = await import('firebase/firestore');
-      if (cancelled) return;
-
-      const checks = await Promise.all(
-        questions
-          .filter((q) => !upvotedSet.has(q.id))
-          .map(async (q) => {
-            const ref = doc(db, 'panelQA', sessionId, 'questions', q.id, 'upvoters', deviceId);
-            const snap = await getDoc(ref);
-            return snap.exists() ? q.id : null;
-          }),
-      );
-      if (cancelled) return;
-      const found = checks.filter((x): x is string => x !== null);
-      if (found.length > 0) {
-        setUpvotedSet((prev) => {
-          const next = new Set(prev);
-          for (const id of found) next.add(id);
-          return next;
-        });
-      }
-    })();
-
-    return () => { cancelled = true; };
-    // We intentionally check only against the current questions snapshot, not on every set change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId, deviceId, loading, questions.length]);
-
   const submit = useCallback(async (rawText: string) => {
     const text = rawText.trim();
-    if (!text || text.length > 280) return;
+    if (!text || text.length > 280) {
+      throw new Error('Question must be 1–280 characters');
+    }
 
     const db = await getDb();
     const { collection, addDoc, serverTimestamp } = await import('firebase/firestore');
+    // Let exceptions propagate to the caller so the form can decide whether
+    // to clear the textarea / start the cooldown.
     await addDoc(collection(db, 'panelQA', sessionId, 'questions'), {
       text,
       authorUid: deviceId,
@@ -125,9 +144,16 @@ export function usePanelQA(sessionId: string): UsePanelQAResult {
   }, [sessionId, deviceId]);
 
   const upvote = useCallback(async (qid: string) => {
+    if (readOnly) return;
     if (upvotedSet.has(qid)) return;
-    // Optimistic UI: lock immediately to prevent double-tap.
-    setUpvotedSet((prev) => new Set(prev).add(qid));
+
+    // Optimistic UI: lock immediately to prevent double-tap. Persist to
+    // localStorage so a refresh / reconnect doesn't re-show the upvote button.
+    setUpvotedSet((prev) => {
+      const next = new Set(prev).add(qid);
+      writeUpvotedToStorage(sessionId, deviceId, next);
+      return next;
+    });
 
     const db = await getDb();
     const { doc, runTransaction, serverTimestamp } = await import('firebase/firestore');
@@ -142,17 +168,23 @@ export function usePanelQA(sessionId: string): UsePanelQAResult {
         tx.update(questionRef, { upvoteCount: (qSnap.data().upvoteCount ?? 0) + 1 });
       });
     } catch {
-      // Roll back optimistic lock so the user can retry.
+      // Roll back optimistic lock so the user can retry, and remove from cache.
+      // Errors are swallowed (not surfaced as toast) — the visible un-disable
+      // of the button is the feedback. Live snapshot will also reconcile any
+      // partial state on its next tick.
       setUpvotedSet((prev) => {
         const next = new Set(prev);
         next.delete(qid);
+        writeUpvotedToStorage(sessionId, deviceId, next);
         return next;
       });
     }
-  }, [sessionId, deviceId, upvotedSet]);
+  }, [sessionId, deviceId, upvotedSet, readOnly]);
 
   // Decorate questions with hasUpvoted before returning.
-  const decorated = questions.map((q) => ({ ...q, hasUpvoted: upvotedSet.has(q.id) }));
+  const decorated = readOnly
+    ? questions
+    : questions.map((q) => ({ ...q, hasUpvoted: upvotedSet.has(q.id) }));
 
-  return { questions: decorated, loading, submit, upvote, deviceId };
+  return { questions: decorated, loading, error, submit, upvote, deviceId };
 }

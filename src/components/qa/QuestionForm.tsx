@@ -16,6 +16,7 @@ export default function QuestionForm({ onSubmit }: QuestionFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (cooldownUntil <= now) return;
@@ -31,11 +32,16 @@ export default function QuestionForm({ onSubmit }: QuestionFormProps) {
   async function handleSubmit() {
     if (disabled) return;
     setSubmitting(true);
+    setError(null);
     try {
       await onSubmit(trimmed);
+      // Only clear text + start cooldown on success — on failure the user keeps
+      // their draft and can retry without waiting 30s.
       setText('');
       setCooldownUntil(Date.now() + COOLDOWN_MS);
       setNow(Date.now());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to submit. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -49,6 +55,7 @@ export default function QuestionForm({ onSubmit }: QuestionFormProps) {
         placeholder="Ask anything — your name won't be shown."
         rows={3}
         maxLength={MAX_LEN + 20}
+        aria-label="Your question"
         className={clsx(
           'w-full bg-[#0D0D10] border rounded p-3 text-white text-sm placeholder:text-[#A1A1AA]',
           'focus:outline-none focus:border-[#FFB800]/60 transition-colors resize-none',
@@ -67,6 +74,9 @@ export default function QuestionForm({ onSubmit }: QuestionFormProps) {
             : 'Submit anonymously'}
         </GoldButton>
       </div>
+      {error && (
+        <p className="text-red-400 text-xs mt-2" role="alert">{error}</p>
+      )}
     </div>
   );
 }
