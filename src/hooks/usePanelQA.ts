@@ -21,8 +21,12 @@ async function getDb() {
 // surface PERMISSION_DENIED — the rule sees a stale upvoteCount and rejects
 // the +1 write. Wrapping in a client-side retry with exponential backoff +
 // jitter lets each attempt re-read fresh state and succeed.
-const UPVOTE_MAX_ATTEMPTS = 5;
+// 8 attempts × backoff capped at 1600ms = ~7.5s worst-case retry budget.
+// More patience for the rare contention case without blowing latency for
+// honest users (who almost always succeed on attempt 1).
+const UPVOTE_MAX_ATTEMPTS = 8;
 const UPVOTE_BASE_BACKOFF_MS = 100;
+const UPVOTE_BACKOFF_CAP_MS = 1600;
 
 const RETRYABLE_ERROR_CODES = new Set([
   'permission-denied',   // rule rejected because read snapshot was stale
@@ -42,8 +46,8 @@ async function runUpvoteWithRetry<T>(fn: () => Promise<T>): Promise<T> {
       const code = (e as { code?: string })?.code ?? '';
       if (!RETRYABLE_ERROR_CODES.has(code)) throw e;
       if (attempt === UPVOTE_MAX_ATTEMPTS - 1) break;
-      // Exponential backoff with jitter: 100, 200, 400, 800ms (+ up to 50% jitter)
-      const base = UPVOTE_BASE_BACKOFF_MS * Math.pow(2, attempt);
+      // Exponential backoff with jitter, capped: 100, 200, 400, 800, 1600, 1600, 1600 (+ up to 50% jitter)
+      const base = Math.min(UPVOTE_BACKOFF_CAP_MS, UPVOTE_BASE_BACKOFF_MS * Math.pow(2, attempt));
       const jitter = Math.random() * base * 0.5;
       await new Promise((r) => setTimeout(r, base + jitter));
     }
