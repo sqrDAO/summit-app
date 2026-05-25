@@ -24,12 +24,23 @@ async function getDb() {
   return _db;
 }
 
+// Client-side throttle: drop reactions from a single device once it exceeds
+// THROTTLE_MAX writes within THROTTLE_WINDOW_MS. Generous enough that honest
+// users tapping along to a panel highlight (~3/sec) never notice, strict
+// enough to stop DevTools-driven abuse spamming 100s/sec. The aggregate
+// Firestore doc still contends under legitimate fan-out from many users —
+// that requires sharding, this just bounds one device's contribution.
+const THROTTLE_MAX = 5;
+const THROTTLE_WINDOW_MS = 1000;
+
 export function useSessionReactions(sessionId: string) {
   const [counts, setCounts] = useState<Counts>({});
   const [recentEvents, setRecentEvents] = useState<ReactionEvent[]>([]);
   const [countsLoading, setCountsLoading] = useState(true);
   const mountTimeRef = useRef<Date>(new Date(Date.now() - 5000));
   const clientIdRef = useRef<string>('');
+  // Sliding window of recent send timestamps for client-side throttle.
+  const sendTimestampsRef = useRef<number[]>([]);
 
   if (!clientIdRef.current && typeof window !== 'undefined') {
     clientIdRef.current = getClientId();
@@ -93,6 +104,16 @@ export function useSessionReactions(sessionId: string) {
   }, [sessionId]);
 
   const sendReaction = useCallback(async (key: ReactionKey) => {
+    // Throttle: silently drop excess taps within the sliding window so that
+    // a single device can't saturate the aggregate doc. The caller (ReactionBar)
+    // still spawns a local floater, so the user's tap feels responsive even
+    // when the write is suppressed.
+    const now = Date.now();
+    const cutoff = now - THROTTLE_WINDOW_MS;
+    sendTimestampsRef.current = sendTimestampsRef.current.filter((t) => t > cutoff);
+    if (sendTimestampsRef.current.length >= THROTTLE_MAX) return;
+    sendTimestampsRef.current.push(now);
+
     const cid = clientIdRef.current || getClientId();
     const db = await getDb();
     const { doc, collection, serverTimestamp, increment, writeBatch } = await import('firebase/firestore');

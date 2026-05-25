@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import ReactionBar from '@/components/reactions/ReactionBar';
 
@@ -14,9 +14,34 @@ interface Props {
   teams: Team[];
 }
 
+// Pulls the active team index out of the URL hash so that scanning the LED
+// projection's QR (which encodes the operator-selected team) lands the user
+// on the correct tab. Falls back to 0 for invalid / missing values.
+function readTeamFromHash(teamCount: number): number {
+  if (typeof window === 'undefined') return 0;
+  const match = window.location.hash.match(/^#team-(\d+)$/);
+  if (!match) return 0;
+  const idx = parseInt(match[1], 10);
+  return Number.isInteger(idx) && idx >= 0 && idx < teamCount ? idx : 0;
+}
+
 export default function ShowcaseReactionSection({ sessionId, teams }: Props) {
+  // SSR-safe initial value (always 0); useEffect below upgrades to the hash value
+  // once on the client to avoid a hydration mismatch.
   const [activeIndex, setActiveIndex] = useState(0);
   const teamReactionId = `${sessionId}-team-${activeIndex}`;
+
+  useEffect(() => {
+    const next = readTeamFromHash(teams.length);
+    if (next !== 0) setActiveIndex(next);
+
+    // Also respond to manual hash changes (e.g. user pastes a new deep link).
+    function onHashChange() {
+      setActiveIndex(readTeamFromHash(teams.length));
+    }
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [teams.length]);
 
   return (
     <div className="mb-6">
