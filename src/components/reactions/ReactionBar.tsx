@@ -9,6 +9,10 @@ interface ReactionBarProps {
   sessionId: string;
   format: ReactionFormat;
   showLabels?: boolean;
+  // When true: buttons are disabled and the live count appears under each
+  // emoji. Use this for closed debates to surface final results in the
+  // mobile UI instead of asking users to look at the LED.
+  closed?: boolean;
 }
 
 interface Floater {
@@ -22,13 +26,13 @@ let floaterIdCounter = 0;
 
 const reactionsOpen = true;
 
-export default function ReactionBar({ sessionId, format, showLabels = false }: ReactionBarProps) {
+export default function ReactionBar({ sessionId, format, showLabels = false, closed = false }: ReactionBarProps) {
   const reactions = getReactionsForFormat(format);
-  // Mobile-only: skip the counts + events subscriptions entirely. We only need
-  // sendReaction (writes) and a clientId for own-tap tagging. Peer floaters
-  // (driven by recentEvents) are sacrificed to save ~99% of Firestore reads —
-  // the LED display is where shared social-proof animations live.
-  const { recentEvents, sendReaction, clientId } = useSessionReactions(sessionId, { mode: 'send-only' });
+  // Closed debates → counts-only mode (single doc subscription, cheap).
+  // Open debates  → send-only mode (no subscriptions, ~99% read reduction).
+  // LED displays  → 'full' (different component).
+  const hookMode = closed ? 'counts-only' : 'send-only';
+  const { counts, recentEvents, sendReaction, clientId } = useSessionReactions(sessionId, { mode: hookMode });
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<ReactionKey, HTMLButtonElement>>(new Map());
   const [floaters, setFloaters] = useState<Floater[]>([]);
@@ -66,7 +70,7 @@ export default function ReactionBar({ sessionId, format, showLabels = false }: R
   }, [recentEvents, clientId]);
 
   function handleTap(key: ReactionKey) {
-    if (!reactionsOpen) return;
+    if (!reactionsOpen || closed) return;
     spawnFloater(key);
     sendReaction(key);
   }
@@ -76,30 +80,37 @@ export default function ReactionBar({ sessionId, format, showLabels = false }: R
       ref={containerRef}
       className="relative flex justify-center gap-2 py-2"
     >
-      {reactions.map((r) => (
-        <button
-          key={r.key}
-          ref={(el) => {
-            if (el) buttonRefs.current.set(r.key, el);
-            else buttonRefs.current.delete(r.key);
-          }}
-          onClick={() => handleTap(r.key)}
-          aria-label={r.label}
-          disabled={!reactionsOpen}
-          className={`flex flex-col items-center gap-1 rounded-xl transition-transform duration-150
-            hover:scale-110 hover:bg-white/10
-            active:scale-95
-            disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-transparent
-            ${showLabels ? 'px-4 py-2' : 'p-2'}`}
-        >
-          <span className="text-2xl leading-none">{r.emoji}</span>
-          {showLabels && (
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA] leading-none whitespace-nowrap">
-              {r.label}
-            </span>
-          )}
-        </button>
-      ))}
+      {reactions.map((r) => {
+        const count = counts[r.key] ?? 0;
+        return (
+          <button
+            key={r.key}
+            ref={(el) => {
+              if (el) buttonRefs.current.set(r.key, el);
+              else buttonRefs.current.delete(r.key);
+            }}
+            onClick={() => handleTap(r.key)}
+            aria-label={closed ? `${r.label}: ${count}` : r.label}
+            disabled={!reactionsOpen || closed}
+            className={`flex flex-col items-center gap-1 rounded-xl transition-transform duration-150
+              hover:scale-110 hover:bg-white/10
+              active:scale-95
+              disabled:opacity-100 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-transparent
+              ${showLabels || closed ? 'px-4 py-2' : 'p-2'}`}
+          >
+            <span className="text-2xl leading-none">{r.emoji}</span>
+            {closed ? (
+              <span className="font-[family-name:var(--font-anton)] text-[#FFB800] text-lg tabular-nums leading-none mt-0.5">
+                {count.toLocaleString()}
+              </span>
+            ) : showLabels ? (
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA] leading-none whitespace-nowrap">
+                {r.label}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
 
       {/* Floating reaction overlay — pointer-events-none so it doesn't block taps */}
       <div className="pointer-events-none absolute inset-0 overflow-visible">

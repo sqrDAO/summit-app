@@ -34,13 +34,14 @@ const THROTTLE_MAX = 5;
 const THROTTLE_WINDOW_MS = 1000;
 
 interface UseSessionReactionsOptions {
-  // 'send-only' skips both the aggregate counts AND the event stream subscriptions.
-  // Use this from mobile ReactionBar where counts aren't displayed and peer
-  // floaters are nice-to-have — every event broadcast otherwise costs 1 Firestore
-  // read per viewer, which blows the free-tier quota under load.
-  // Default 'full' keeps both subscriptions; use that on LED displays where the
-  // counts + bursts are the whole point (typically only 1 viewer per LED).
-  mode?: 'full' | 'send-only';
+  // 'full'        — subscribe to both aggregate counts and event stream (LED display)
+  // 'counts-only' — subscribe only to aggregate counts (mobile, closed debates showing results)
+  // 'send-only'   — no subscriptions, just sendReaction (mobile, open reactions)
+  // Each event-stream subscriber costs 1 Firestore read per peer broadcast,
+  // which doesn't scale to many mobile viewers — so default mobile usage is
+  // 'send-only', and switching to 'counts-only' for a closed debate adds back
+  // only the cheap single-doc counts subscription.
+  mode?: 'full' | 'counts-only' | 'send-only';
 }
 
 export function useSessionReactions(sessionId: string, options: UseSessionReactionsOptions = {}) {
@@ -84,10 +85,10 @@ export function useSessionReactions(sessionId: string, options: UseSessionReacti
     return () => { cancelled = true; unsub?.(); };
   }, [sessionId, mode]);
 
-  // Live event stream — skip entirely in send-only mode (this is the big
-  // read sink: every reaction event broadcasts to every subscriber).
+  // Live event stream — skip in send-only AND counts-only modes (this is the
+  // big read sink: every reaction event broadcasts to every subscriber).
   useEffect(() => {
-    if (mode === 'send-only') return;
+    if (mode === 'send-only' || mode === 'counts-only') return;
     let unsub: (() => void) | undefined;
     let cancelled = false;
     const mountTime = mountTimeRef.current;

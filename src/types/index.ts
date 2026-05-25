@@ -72,6 +72,9 @@ export interface DebateSession {
   bullSpeakerId?: string;
   bearSpeakerId?: string;
   moderatorId?: string;
+  // When true, the mobile ReactionBar disables tapping and instead displays
+  // the live count under each reaction icon (final results view).
+  closed?: boolean;
 }
 
 export interface SideEvent {

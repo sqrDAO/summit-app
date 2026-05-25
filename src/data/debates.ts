@@ -14,6 +14,7 @@ export const debates: DebateSession[] = [
     bullSpeakerId: 'vinh-nguyen',
     bearSpeakerId: 'harry-bui',
     moderatorId: 'christine-erispe',
+    closed: true,
   },
   {
     id: 'debate-2',
@@ -28,6 +29,7 @@ export const debates: DebateSession[] = [
     bullSpeakerId: 'stan-nguyen',
     bearSpeakerId: 'vuong-le-hanjay',
     moderatorId: 'breeanne-yek',
+    closed: true,
   },
   {
     id: 'debate-3',

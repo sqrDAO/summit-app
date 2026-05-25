@@ -65,9 +65,9 @@ export default function DebateCard({ debate, session }: DebateCardProps) {
       {/* Live reactions */}
       <div className="border-t border-white/10 pt-4">
         <p className="text-[#A1A1AA] text-[10px] font-bold uppercase tracking-widest text-center mb-2">
-          React Live — appears on the venue LED screen
+          {debate.closed ? 'Final Reactions' : 'React Live — appears on the venue LED screen'}
         </p>
-        <ReactionBar sessionId={session.id} format="debate" showLabels />
+        <ReactionBar sessionId={session.id} format="debate" showLabels closed={debate.closed} />
       </div>
     </DogEarCard>
   );
