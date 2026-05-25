@@ -14,7 +14,7 @@ interface PanelQARoomProps {
 }
 
 export default function PanelQARoom({ session }: PanelQARoomProps) {
-  const { questions, loading, submit, upvote } = usePanelQA(session.id);
+  const { questions, loading, error, submit, upvote } = usePanelQA(session.id);
 
   return (
     <PageWrapper>
@@ -35,6 +35,12 @@ export default function PanelQARoom({ session }: PanelQARoomProps) {
       </p>
 
       <QuestionForm onSubmit={submit} />
+
+      {error && (
+        <div className="mb-4 rounded border border-red-500/30 bg-red-500/10 px-3 py-2 text-red-400 text-xs" role="alert">
+          Connection lost — questions may be out of date.
+        </div>
+      )}
 
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-[family-name:var(--font-anton)] text-white text-lg uppercase">

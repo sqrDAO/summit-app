@@ -13,7 +13,7 @@ interface PanelQADisplayProps {
 }
 
 export default function PanelQADisplay({ session }: PanelQADisplayProps) {
-  const { questions, loading } = usePanelQA(session.id);
+  const { questions, loading, error } = usePanelQA(session.id, { readOnly: true });
   const [qrUrl, setQrUrl] = useState('');
 
   useEffect(() => {

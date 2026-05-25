@@ -38,10 +38,14 @@ export default function PanelReactionDisplay({
   const seenRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setQrUrl(`${window.location.origin}/sessions/${session.id}`);
-    }
-  }, [session.id]);
+    if (typeof window === 'undefined') return;
+    // For showcase reactions, the active team is encoded in reactionSessionId
+    // as `{showcaseId}-team-{N}`. We surface that team index in the QR URL hash
+    // so scanners land on the correct team tab instead of defaulting to team 0.
+    const teamMatch = reactionSessionId?.match(/^.+-team-(\d+)$/);
+    const teamFragment = teamMatch ? `#team-${teamMatch[1]}` : '';
+    setQrUrl(`${window.location.origin}/sessions/${session.id}${teamFragment}`);
+  }, [session.id, reactionSessionId]);
 
   useEffect(() => {
     for (const ev of recentEvents) {
