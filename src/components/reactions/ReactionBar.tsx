@@ -24,7 +24,11 @@ const reactionsOpen = true;
 
 export default function ReactionBar({ sessionId, format, showLabels = false }: ReactionBarProps) {
   const reactions = getReactionsForFormat(format);
-  const { recentEvents, sendReaction, clientId } = useSessionReactions(sessionId);
+  // Mobile-only: skip the counts + events subscriptions entirely. We only need
+  // sendReaction (writes) and a clientId for own-tap tagging. Peer floaters
+  // (driven by recentEvents) are sacrificed to save ~99% of Firestore reads —
+  // the LED display is where shared social-proof animations live.
+  const { recentEvents, sendReaction, clientId } = useSessionReactions(sessionId, { mode: 'send-only' });
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<ReactionKey, HTMLButtonElement>>(new Map());
   const [floaters, setFloaters] = useState<Floater[]>([]);
