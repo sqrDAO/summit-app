@@ -115,7 +115,7 @@ export const sideEvents: SideEvent[] = [
     lumaUrl: 'https://lu.ma/sqrdao-gwte',
     coverImage:
       'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=400,height=400/uploads/99/51be27d9-2cbf-4fb5-80b4-cc7d22b2ad61.png',
-    status: 'register',
+    status: 'waitlist',
     attendeeCount: 0,
     hosts: ['Faros Do', 'sqrDAO', 'Daria'],
   },
@@ -216,14 +216,14 @@ export const sideEvents: SideEvent[] = [
     coverImage:
       'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=400,height=400/uploads/wy/4b43428c-88a6-4928-a779-42a42b30f336.png',
     status: 'register',
-    attendeeCount: 9,
-    hosts: ['Nomad Nguyen', 'agv btc', 'Mailee'],
+    attendeeCount: 14,
+    hosts: ['Nomad Nguyen', 'agv btc', 'Mailee', 'Tifa'],
   },
   {
     id: 'decibel-rumble-amp-it-up',
     title: 'Decibel Rumble: AMP IT UP!',
     date: '2026-05-26',
-    startTime: '18:00',
+    startTime: '19:00',
     endTime: '21:00',
     location: 'Ngũ Hành Sơn, Vietnam (address shared with confirmed RSVPs)',
     description:
@@ -233,7 +233,7 @@ export const sideEvents: SideEvent[] = [
     coverImage:
       'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=400,height=400/uploads/eu/1af81efe-a2cb-4123-8a2a-314c0c9acf66.png',
     status: 'register',
-    attendeeCount: 0,
+    attendeeCount: 60,
     hosts: ['Kien Trinh', 'Stan Nguyen', 'Decibel'],
   },
   {
@@ -267,7 +267,23 @@ export const sideEvents: SideEvent[] = [
     coverImage:
       'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,background=white,quality=75,width=400,height=400/uploads/yr/8c8712fd-de63-462a-9955-06f224f18475.png',
     status: 'register',
-    attendeeCount: 0,
+    attendeeCount: 8,
     hosts: ['GP Phan'],
+  },
+  {
+    id: 'future-circle-danang',
+    title: '✨ Future Circle DaNang',
+    date: '2026-05-27',
+    startTime: '18:00',
+    location: 'BlackOut Rooftop Bar, Da Nang',
+    description:
+      'Future Circle DaNang brings together founders, builders, and creatives for an evening of curated connections on the rooftop. Hosted by Daria and GYG Agency during summit week in Da Nang.',
+    tags: ['Socials', 'Web3'],
+    lumaUrl: 'https://lu.ma/gm4dnbf7',
+    coverImage:
+      'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,anim=false,background=white,quality=75,width=400,height=400/uploads/gd/1f2619e7-d5c6-4c5b-af40-712a30df5fce.png',
+    status: 'register',
+    attendeeCount: 24,
+    hosts: ['Daria', 'GYG Agency'],
   },
 ];
