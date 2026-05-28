@@ -132,9 +132,9 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
       {/* Live emoji reactions */}
       {reactionFormat && (
         session.type === 'showcase' && session.showcaseTeams?.length ? (
-          <ShowcaseReactionSection sessionId={session.id} teams={session.showcaseTeams} />
+          <ShowcaseReactionSection sessionId={session.id} teams={session.showcaseTeams} closed />
         ) : (
-          <ReactionBar sessionId={session.id} format={reactionFormat} />
+          <ReactionBar sessionId={session.id} format={reactionFormat} closed />
         )
       )}
 

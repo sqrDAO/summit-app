@@ -12,6 +12,7 @@ interface Team {
 interface Props {
   sessionId: string;
   teams: Team[];
+  closed?: boolean;
 }
 
 // Pulls the active team index out of the URL hash so that scanning the LED
@@ -25,7 +26,7 @@ function readTeamFromHash(teamCount: number): number {
   return Number.isInteger(idx) && idx >= 0 && idx < teamCount ? idx : 0;
 }
 
-export default function ShowcaseReactionSection({ sessionId, teams }: Props) {
+export default function ShowcaseReactionSection({ sessionId, teams, closed = false }: Props) {
   // SSR-safe initial value (always 0); useEffect below upgrades to the hash value
   // once on the client to avoid a hydration mismatch.
   const [activeIndex, setActiveIndex] = useState(0);
@@ -46,7 +47,7 @@ export default function ShowcaseReactionSection({ sessionId, teams }: Props) {
   return (
     <div className="mb-6">
       <p className="text-[#FFB800] text-xs font-bold uppercase tracking-wider mb-2">
-        React to a Team
+        {closed ? 'Final Reactions' : 'React to a Team'}
       </p>
       <div className="flex gap-2 mb-3">
         {teams.map((team, i) => (
@@ -68,7 +69,7 @@ export default function ShowcaseReactionSection({ sessionId, teams }: Props) {
           </button>
         ))}
       </div>
-      <ReactionBar sessionId={teamReactionId} format="showcase" showLabels />
+      <ReactionBar sessionId={teamReactionId} format="showcase" showLabels closed={closed} />
     </div>
   );
 }
