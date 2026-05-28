@@ -7,6 +7,8 @@ import QuestionForm from './QuestionForm';
 import QuestionCard from './QuestionCard';
 import { usePanelQA } from '@/hooks/usePanelQA';
 import { formatTime } from '@/lib/utils';
+import { getAnswersForSession } from '@/data/speakerAnswers';
+import { getSpeakerById } from '@/data/speakers';
 import type { Session } from '@/types';
 
 interface PanelQARoomProps {
@@ -16,6 +18,7 @@ interface PanelQARoomProps {
 export default function PanelQARoom({ session }: PanelQARoomProps) {
   const { questions, loading, error, submit, upvote } = usePanelQA(session.id);
   const closed = !!session.qaClosed;
+  const answers = getAnswersForSession(session.id);
 
   return (
     <PageWrapper>
@@ -74,6 +77,34 @@ export default function PanelQARoom({ session }: PanelQARoomProps) {
           {questions.map((q) => (
             <QuestionCard key={q.id} question={q} onUpvote={upvote} readOnly={closed} />
           ))}
+        </div>
+      )}
+      {closed && answers.length > 0 && (
+        <div className="mt-8">
+          <h2 className="font-[family-name:var(--font-anton)] text-white text-lg uppercase mb-4">
+            Speaker Responses
+          </h2>
+          <div className="space-y-4">
+            {answers.map((a, i) => {
+              const speaker = getSpeakerById(a.speakerId);
+              return (
+                <div key={i} className="bg-[#0D0D10] border border-white/10 rounded p-4">
+                  <p className="text-[#FFB800] text-xs font-bold uppercase tracking-wider mb-1">
+                    {speaker?.name ?? a.speakerId}
+                  </p>
+                  <p className="text-white text-sm font-semibold leading-snug mb-3">{a.question}</p>
+                  <ul className="space-y-2">
+                    {a.bullets.map((b, j) => (
+                      <li key={j} className="flex gap-2 text-[#A1A1AA] text-sm leading-relaxed">
+                        <span className="text-[#FFB800] mt-0.5 flex-shrink-0">•</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </PageWrapper>

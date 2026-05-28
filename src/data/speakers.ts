@@ -22,7 +22,7 @@ export const speakers: Speaker[] = [
     socials: {
       linkedin: 'https://www.linkedin.com/in/oscar-njuguna-1b989523/',
     },
-    sessionIds: [],
+    sessionIds: ['panel-1'],
     isFeatured: true,
   },
   {

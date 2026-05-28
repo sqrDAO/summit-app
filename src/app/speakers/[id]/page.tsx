@@ -7,6 +7,7 @@ import SessionCard from '@/components/agenda/SessionCard';
 import { speakers } from '@/data/speakers';
 import { getSpeakerById } from '@/data/speakers';
 import { getSessionById } from '@/data/sessions';
+import { getAnswersForSpeaker } from '@/data/speakerAnswers';
 
 export function generateStaticParams() {
   return speakers.map((s) => ({ id: s.id }));
@@ -18,6 +19,7 @@ export default async function SpeakerDetailPage({ params }: { params: Promise<{ 
   if (!speaker) notFound();
 
   const speakerSessions = speaker.sessionIds.map((sid) => getSessionById(sid)).filter(Boolean);
+  const answers = getAnswersForSpeaker(id);
 
   return (
     <PageWrapper>
@@ -131,7 +133,7 @@ export default async function SpeakerDetailPage({ params }: { params: Promise<{ 
 
       {/* Sessions */}
       {speakerSessions.length > 0 && (
-        <div>
+        <div className="mb-6">
           <h2 className="font-[family-name:var(--font-anton)] text-white text-lg uppercase mb-3">
             Sessions
           </h2>
@@ -139,6 +141,38 @@ export default async function SpeakerDetailPage({ params }: { params: Promise<{ 
             {speakerSessions.map((session) => session && (
               <SessionCard key={session.id} session={session} compact />
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Q&A responses */}
+      {answers.length > 0 && (
+        <div>
+          <h2 className="font-[family-name:var(--font-anton)] text-white text-lg uppercase mb-4">
+            Q&amp;A
+          </h2>
+          <div className="space-y-4">
+            {answers.map((a, i) => {
+              const session = getSessionById(a.sessionId);
+              return (
+                <div key={i} className="bg-[#0D0D10] border border-white/10 rounded p-4">
+                  {session && (
+                    <p className="text-[#FFB800] text-xs font-bold uppercase tracking-wider mb-1">
+                      {session.title}
+                    </p>
+                  )}
+                  <p className="text-white text-sm font-semibold leading-snug mb-3">{a.question}</p>
+                  <ul className="space-y-2">
+                    {a.bullets.map((b, j) => (
+                      <li key={j} className="flex gap-2 text-[#A1A1AA] text-sm leading-relaxed">
+                        <span className="text-[#FFB800] mt-0.5 flex-shrink-0">•</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
