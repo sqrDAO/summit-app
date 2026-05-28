@@ -53,6 +53,7 @@ export const sessions: Session[] = [
     type: 'panel',
     speakerIds: ['trung-nguyen', 'william-wang', 'oscar-njuguna', 'chuong-nguyen'],
     tags: ['regulation', 'vietnam', 'policy', 'adoption'],
+    qaClosed: true,
   },
   {
     id: 'break-1',
@@ -77,6 +78,7 @@ export const sessions: Session[] = [
     type: 'panel',
     speakerIds: ['queenie-le', 'phuc-thai', 'xavier-ow-yeong', 'nicole-yap'],
     tags: ['payments', 'stablecoins', 'defi', 'fintech'],
+    qaClosed: true,
   },
   {
     id: 'debate-1',
@@ -102,6 +104,7 @@ export const sessions: Session[] = [
     type: 'panel',
     speakerIds: ['sasha-mai', 'cris-d-tran', 'janesh-balchandani', 'long-leo-pham'],
     tags: ['rwa', 'tokenization', 'infrastructure', 'defi'],
+    qaClosed: true,
   },
   {
     id: 'morning-wrapup',
@@ -379,6 +382,7 @@ export const sessions: Session[] = [
     type: 'panel',
     speakerIds: [],
     tags: ['ifc', 'sandbox', 'da-nang', 'innovation', 'policy', 'davas'],
+    qaClosed: true,
   },
   {
     id: 'davas-panel-2',
@@ -391,6 +395,7 @@ export const sessions: Session[] = [
     type: 'panel',
     speakerIds: [],
     tags: ['vc', 'venture-capital', 'investment', 'global', 'davas'],
+    qaClosed: true,
   },
   {
     id: 'davas-pitching',

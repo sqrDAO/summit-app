@@ -7,10 +7,12 @@ import type { PanelQuestion } from '@/types';
 interface QuestionCardProps {
   question: PanelQuestion;
   onUpvote: (qid: string) => void;
+  readOnly?: boolean;
 }
 
-export default function QuestionCard({ question, onUpvote }: QuestionCardProps) {
+export default function QuestionCard({ question, onUpvote, readOnly = false }: QuestionCardProps) {
   const { id, text, upvoteCount, hasUpvoted } = question;
+  const isDisabled = hasUpvoted || readOnly;
 
   return (
     <DogEarCard className="p-4 mb-3">
@@ -20,14 +22,14 @@ export default function QuestionCard({ question, onUpvote }: QuestionCardProps) 
         </p>
         <button
           type="button"
-          onClick={() => onUpvote(id)}
-          disabled={hasUpvoted}
-          aria-label={hasUpvoted ? 'Already upvoted' : 'Upvote question'}
+          onClick={() => !isDisabled && onUpvote(id)}
+          disabled={isDisabled}
+          aria-label={hasUpvoted ? 'Already upvoted' : readOnly ? 'Voting closed' : 'Upvote question'}
           className={clsx(
             'flex-shrink-0 flex flex-col items-center justify-center min-w-[52px] py-1.5 px-2 rounded',
             'border text-xs font-bold transition-all duration-200',
-            hasUpvoted
-              ? 'bg-[#FFB800]/15 border-[#FFB800]/40 text-[#FFB800] cursor-default'
+            isDisabled
+              ? 'bg-white/5 border-white/10 text-[#A1A1AA] cursor-default'
               : 'bg-white/5 border-white/10 text-white hover:bg-[#FFB800]/10 hover:border-[#FFB800]/30 active:scale-95',
           )}
         >
