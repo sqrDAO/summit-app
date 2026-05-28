@@ -59,6 +59,7 @@ export interface Session {
   debateId?: string;
   isFeatured?: boolean;
   tentative?: boolean;
+  qaClosed?: boolean;
   showcaseTeams?: { name: string; logo: string }[];
 }
 

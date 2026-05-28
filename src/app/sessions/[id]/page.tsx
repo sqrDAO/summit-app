@@ -100,14 +100,20 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           <p className="text-[#FFB800] text-xs font-bold uppercase tracking-wider mb-2">
             Audience Q&amp;A
           </p>
-          <p className="text-white text-sm leading-relaxed mb-3">
-            Submit a question, query, or challenge for the speakers — anonymously. Top-upvoted questions appear on the LED screen.
-          </p>
+          {session.qaClosed ? (
+            <p className="text-[#A1A1AA] text-sm leading-relaxed mb-3">
+              Q&amp;A for this session has ended. View submitted questions below.
+            </p>
+          ) : (
+            <p className="text-white text-sm leading-relaxed mb-3">
+              Submit a question, query, or challenge for the speakers — anonymously. Top-upvoted questions appear on the LED screen.
+            </p>
+          )}
           <Link
             href={`/sessions/${session.id}/qa`}
             className="inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-[#FFB800] text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#ffc929] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
           >
-            Open Q&amp;A →
+            {session.qaClosed ? 'View Questions →' : 'Open Q&A →'}
           </Link>
         </div>
       )}
@@ -118,7 +124,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           <p className="text-[#FFB800] text-xs font-bold uppercase tracking-wider mb-2">Debate Question</p>
           <p className="text-white text-sm font-medium leading-relaxed">{debate.question}</p>
           <Link href="/debates" className="inline-block mt-3 text-[#FFB800] text-xs font-semibold hover:underline">
-            Cast your vote →
+            {debate.closed ? 'View final results →' : 'Cast your vote →'}
           </Link>
         </div>
       )}

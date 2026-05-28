@@ -44,6 +44,7 @@ export const debates: DebateSession[] = [
     bullSpeakerId: 'long-nguyen',
     bearSpeakerId: 'hieu-bui',
     moderatorId: 'alexis-low',
+    closed: true,
   },
 ];
 

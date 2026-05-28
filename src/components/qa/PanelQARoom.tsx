@@ -15,6 +15,7 @@ interface PanelQARoomProps {
 
 export default function PanelQARoom({ session }: PanelQARoomProps) {
   const { questions, loading, error, submit, upvote } = usePanelQA(session.id);
+  const closed = !!session.qaClosed;
 
   return (
     <PageWrapper>
@@ -23,18 +24,25 @@ export default function PanelQARoom({ session }: PanelQARoomProps) {
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         <Badge variant="blue">Panel</Badge>
         <Badge variant="gray">{formatTime(session.startTime)} – {formatTime(session.endTime)}</Badge>
-        <Badge variant="gold">Anonymous</Badge>
+        {closed ? <Badge variant="gray">Closed</Badge> : <Badge variant="gold">Anonymous</Badge>}
       </div>
 
       <h1 className="font-[family-name:var(--font-anton)] text-white text-2xl leading-snug uppercase mb-4">
         {session.title}
       </h1>
 
-      <p className="text-[#A1A1AA] text-sm leading-relaxed mb-6">
-        Submit a question, query, or challenge for the speakers. Top-upvoted questions appear on the LED screen and get answered first.
-      </p>
-
-      <QuestionForm onSubmit={submit} />
+      {closed ? (
+        <div className="mb-6 rounded border border-white/10 bg-white/5 px-4 py-3 text-[#A1A1AA] text-sm">
+          Q&amp;A has ended. Questions and votes are shown below for reference.
+        </div>
+      ) : (
+        <>
+          <p className="text-[#A1A1AA] text-sm leading-relaxed mb-6">
+            Submit a question, query, or challenge for the speakers. Top-upvoted questions appear on the LED screen and get answered first.
+          </p>
+          <QuestionForm onSubmit={submit} />
+        </>
+      )}
 
       {error && (
         <div className="mb-4 rounded border border-red-500/30 bg-red-500/10 px-3 py-2 text-red-400 text-xs" role="alert">
@@ -44,10 +52,10 @@ export default function PanelQARoom({ session }: PanelQARoomProps) {
 
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-[family-name:var(--font-anton)] text-white text-lg uppercase">
-          Live Questions
+          {closed ? 'Questions' : 'Live Questions'}
         </h2>
         <span className="text-[#A1A1AA] text-xs">
-          {loading ? '…' : `${questions.length} so far`}
+          {loading ? '…' : `${questions.length} total`}
         </span>
       </div>
 
@@ -59,12 +67,12 @@ export default function PanelQARoom({ session }: PanelQARoomProps) {
         </div>
       ) : questions.length === 0 ? (
         <div className="text-center py-10 text-[#A1A1AA] text-sm border border-dashed border-white/10 rounded">
-          No questions yet — be the first to ask.
+          No questions were submitted.
         </div>
       ) : (
         <div>
           {questions.map((q) => (
-            <QuestionCard key={q.id} question={q} onUpvote={upvote} />
+            <QuestionCard key={q.id} question={q} onUpvote={upvote} readOnly={closed} />
           ))}
         </div>
       )}
