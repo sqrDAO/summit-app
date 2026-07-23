@@ -1,3 +1,12 @@
+allowBuilds:
+  '@firebase/util': set this to true or false
+  protobufjs: set this to true or false
+  sharp: set this to true or false
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+overrides:
+  fast-uri: '>=3.1.4'
+  postcss: '>=8.5.10'
+  serialize-javascript: '>=7.0.5'
+  sharp: '>=0.35.0'
