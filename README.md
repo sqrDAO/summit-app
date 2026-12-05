@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Web3 Builders' Summit 2026 — Event App
 
-## Getting Started
+The event app for Web3 Builders' Summit 2026 (LFBUIDL): agenda, sessions, speakers, partners and side events, plus live audience features (panel Q&A with upvotes, debate voting, session reactions) and full-screen views for the venue LED screens. Installable as a PWA with push notifications.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, React Compiler), React 19, TypeScript
+- Tailwind CSS v4
+- Firebase: Auth (Google and email/password), Firestore, Cloud Messaging
+- `@ducanh2912/next-pwa` for the service worker
+- Zustand, date-fns, `qrcode`
+- Vercel Analytics
+- pnpm
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev      # next dev --turbopack, http://localhost:3000
+pnpm build    # next build --webpack (the PWA plugin needs webpack)
+pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set these in `.env.local` (no example file is committed):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+NEXT_PUBLIC_FIREBASE_VAPID_KEY=
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Layout
 
-## Learn More
+- `src/app/` — routes: `/agenda`, `/sessions/[id]` (with `/qa` and `/display` views), `/debates`, `/speakers`, `/partners`, `/side-events`, and `/led` screens (`/led/keynote`, `/led/install`)
+- `src/data/` — static event content: sessions, speakers, debates, keynotes, partners, side events
+- `src/components/`, `src/hooks/`, `src/context/`, `src/lib/` — UI, Firestore hooks, auth and Firebase setup
+- `worker/index.ts` — custom service-worker code that next-pwa bundles in; it shows Firebase Cloud Messaging background notifications
+- `QA_PANEL_QA.md` — manual test plan for the panel Q&A feature
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The Vercel git integration deploys the app: pushes to `main` go to production and pull requests get preview deploys. There is no `vercel.json` or CI workflow in the repo.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Firestore rules
 
-## Deploy on Vercel
+`firebase.json` deploys only the Firestore rules (`firestore.rules`: `debates`, `votes`, `reactions`, `panelQA`). The default project is `summit-app-5746f` (`.firebaserc`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+firebase deploy --only firestore:rules
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+© sqrDAO. All rights reserved. No license is granted to reuse this code.
