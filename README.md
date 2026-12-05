@@ -42,10 +42,18 @@ NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
 - `worker/index.ts` — custom service-worker code that next-pwa bundles in; it shows Firebase Cloud Messaging background notifications
 - `QA_PANEL_QA.md` — manual test plan for the panel Q&A feature
 
-## Firebase
+## Deploy
+
+The Vercel git integration deploys the app: pushes to `main` go to production and pull requests get preview deploys. There is no `vercel.json` or CI workflow in the repo.
+
+### Firestore rules
 
 `firebase.json` deploys only the Firestore rules (`firestore.rules`: `debates`, `votes`, `reactions`, `panelQA`). The default project is `summit-app-5746f` (`.firebaserc`).
 
 ```bash
 firebase deploy --only firestore:rules
 ```
+
+## License
+
+© sqrDAO. All rights reserved. No license is granted to reuse this code.
