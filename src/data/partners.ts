@@ -30,7 +30,7 @@ export const partners: Partner[] = [
   { id: 'topnod', name: 'TopNod', logoUrl: '/images/partners/topnod.png', websiteUrl: 'https://topnod.com', tier: 'ecosystem' },
 
   // Community Partners
-  { id: 'team1', name: 'Team1', logoUrl: '/images/partners/team1.png', websiteUrl: 'https://www.team1.network', tier: 'community' },
+  { id: 'team1', name: 'Team1 Vietnam', logoUrl: '/images/partners/team1-vietnam.svg', websiteUrl: 'https://www.team1.network', tier: 'community' },
   { id: 'spores', name: 'Spores Network', logoUrl: '/images/partners/spores.png', websiteUrl: 'https://spores.app', tier: 'community' },
   { id: 'danang-blockchain-hub', name: 'Da Nang Blockchain Hub', logoUrl: '/images/partners/danang-blockchain-hub.svg', websiteUrl: 'https://www.danangblockchainhub.com', tier: 'community' },
   { id: 'bigcoin', name: 'BigCoin', logoUrl: '/images/partners/bigcoin.png', websiteUrl: 'https://bigcoinvietnam.com', tier: 'community' },
